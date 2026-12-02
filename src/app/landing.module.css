@@ -312,10 +312,9 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: 100svh;
-  padding: 4rem 1rem;
+  min-height: clamp(18rem, 34vw, 26rem);
+  padding: clamp(2.5rem, 5vw, 3.5rem) 1rem;
   overflow: hidden;
-  background: #f8fbfb;
 }
 
 .rentalTiles {
@@ -323,7 +322,6 @@
   z-index: -1;
   inset: clamp(0.75rem, 3vw, 2.25rem);
   max-width: 86rem;
-  max-height: 42rem;
   margin: auto;
   display: grid;
   grid-template-columns: repeat(11, minmax(0, 1fr));
@@ -349,7 +347,7 @@
   gap: var(--landing-gap);
   padding: 1.25rem clamp(0.75rem, 4vw, 3.5rem);
   text-align: center;
-  background: radial-gradient(ellipse closest-side at center, #f8fbfb 70%, #f8fbfb00 100%);
+  background: radial-gradient(ellipse closest-side at center, var(--paper) 70%, transparent 100%);
 }
 
 .rentalOverviewContent h2 {
