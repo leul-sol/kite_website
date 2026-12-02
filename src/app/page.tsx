@@ -134,7 +134,7 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          <section className={styles.showcase} aria-labelledby="landing-chapters">
+          <section className={styles.showcase} aria-labelledby="landing-chapters" data-scroll-stop>
             <LandingStage />
 
             <div className={styles.chapters}>
@@ -180,7 +180,7 @@ export default async function LandingPage() {
             }))}
           />
 
-          <section id="kite-customer-app" className={styles.customerApp} aria-labelledby="kite-customer-app-title">
+          <section id="kite-customer-app" className={styles.customerApp} aria-labelledby="kite-customer-app-title" data-scroll-stop>
             <div className={styles.customerScene}>
               <span className={styles.customerWordmark} aria-hidden="true">KITE</span>
 

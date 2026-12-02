@@ -12,14 +12,54 @@ function easeProgress(progress: number) {
   return progress * progress * (3 - 2 * progress);
 }
 
+function keepWheelScrollAtSectionStops(canvas: HTMLElement) {
+  const stops = Array.from(canvas.querySelectorAll<HTMLElement>("[data-scroll-stop]"));
+  const wheelIdleMs = 220;
+  let holdUntil = 0;
+
+  function handleWheel(event: WheelEvent) {
+    const { deltaMode, deltaX, deltaY } = event;
+    if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.shiftKey || Math.abs(deltaX) >= Math.abs(deltaY)) return;
+    if (deltaY < 0) {
+      holdUntil = 0;
+      return;
+    }
+
+    // Group input by when the browser received it, even if rendering delays the handler.
+    const now = event.timeStamp;
+    if (now < holdUntil) {
+      event.preventDefault();
+      holdUntil = now + wheelIdleMs;
+      return;
+    }
+
+    const unit = deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight
+      : deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 : 1;
+    const nextStop = stops.find((stop) => {
+      const top = stop.getBoundingClientRect().top;
+      return top > 2 && top <= deltaY * unit;
+    });
+    if (!nextStop) return;
+
+    event.preventDefault();
+    holdUntil = now + wheelIdleMs;
+    window.scrollBy({ top: nextStop.getBoundingClientRect().top, behavior: "instant" });
+  }
+
+  canvas.addEventListener("wheel", handleWheel, { passive: false });
+  return () => canvas.removeEventListener("wheel", handleWheel);
+}
+
 export function LandingStage() {
   const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const stage = stageRef.current;
     const showcase = stage?.parentElement;
-    if (!stage || !showcase) return;
+    const canvas = showcase?.closest<HTMLElement>(`.${styles.canvas}`);
+    if (!showcase || !canvas) return;
 
+    const removeWheelStop = keepWheelScrollAtSectionStops(canvas);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const chapters = Array.from(showcase.querySelectorAll<HTMLElement>("[data-chapter]"));
     let frame = 0;
@@ -54,6 +94,7 @@ export function LandingStage() {
     motion.addEventListener("change", scheduleUpdate);
 
     return () => {
+      removeWheelStop();
       cancelAnimationFrame(frame);
       resize.disconnect();
       window.removeEventListener("scroll", scheduleUpdate);

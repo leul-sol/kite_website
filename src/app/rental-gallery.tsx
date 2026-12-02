@@ -185,7 +185,7 @@ export function RentalGallery({ title, openLabel, closeLabel, previousLabel, nex
   }
 
   return (
-    <div ref={journeyRef} id="kite-rental-categories" className={styles.galleryJourney}>
+    <div ref={journeyRef} id="kite-rental-categories" className={styles.galleryJourney} data-scroll-stop>
       <section
         ref={galleryRef}
         className={styles.gallery}
