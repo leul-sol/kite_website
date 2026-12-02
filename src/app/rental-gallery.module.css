@@ -91,7 +91,7 @@
   object-position: calc(50% + var(--image-position) * 24%) center;
   transition: none;
 }
-.currentThumb { outline: 1px solid #def471; transition: opacity 180ms ease 480ms; }
+.currentThumb { outline: 1px solid var(--brand-teal-light); transition: opacity 180ms ease 480ms; }
 .gallery[data-open="true"] .currentThumb { opacity: 0; transition-delay: 0ms; pointer-events: none; }
 
 .scene[data-active="true"] {
@@ -154,8 +154,8 @@
 }
 
 .gallery[data-open="true"] .sceneLabel { opacity: 1; transition-delay: 430ms; }
-.scene:enabled:hover:not(:focus-visible) { outline: 1px solid #def471; outline-offset: -1px; }
-.scene:focus-visible, .currentThumb:focus-visible, .toggle:focus-visible { outline: 2px solid #def471; outline-offset: 3px; }
+.scene:enabled:hover:not(:focus-visible) { outline: 1px solid var(--brand-teal-light); outline-offset: -1px; }
+.scene:focus-visible, .currentThumb:focus-visible, .toggle:focus-visible { outline: 2px solid var(--brand-teal-light); outline-offset: 3px; }
 .scene:focus-visible { outline-offset: -3px; }
 
 .layout {
@@ -179,7 +179,7 @@
   text-transform: uppercase;
 }
 
-.gallery[data-open="true"] .sectionTitle { color: #26372b; }
+.gallery[data-open="true"] .sectionTitle { color: var(--brand-teal-dark); }
 
 .bottom {
   display: flex;
@@ -237,7 +237,7 @@
   transition: border-color 180ms ease;
 }
 
-.toggle:hover { border-color: #def471; }
+.toggle:hover { border-color: var(--brand-teal-light); }
 .actions {
   display: flex;
   flex: 0 0 auto;
@@ -264,21 +264,21 @@
 }
 
 .railControls button:disabled { opacity: 0.4; cursor: default; }
-.railControls button:enabled:hover { border-color: #def471; }
-.railControls button:focus-visible { outline: 2px solid #def471; outline-offset: 3px; }
+.railControls button:enabled:hover { border-color: var(--brand-teal-light); }
+.railControls button:focus-visible { outline: 2px solid var(--brand-teal-light); outline-offset: 3px; }
 
 .gallery[data-open="true"] :is(.toggle, .railControls button) {
-  border-color: #d0d9d0;
-  color: #26372b;
+  border-color: var(--teal-border);
+  color: var(--brand-teal-dark);
   background: #fff;
 }
 
 .gallery[data-open="true"] :is(.toggle, .railControls button:enabled):hover {
-  border-color: #758b79;
-  background: #f2f6f1;
+  border-color: var(--brand-teal);
+  background: var(--teal-tint);
 }
 
-.gallery[data-open="true"] :is(.scene, .toggle, .railControls button):focus-visible { outline-color: #48624f; }
+.gallery[data-open="true"] :is(.scene, .toggle, .railControls button):focus-visible { outline-color: var(--brand-teal); }
 
 @media (max-width: 700px) {
   .gallery {

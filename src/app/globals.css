@@ -12,7 +12,10 @@
   --card-foreground: #0d2b2b;
   --popover: #ffffff;
   --popover-foreground: #0d2b2b;
-  --primary: #1a6e6e;
+  --brand-teal: #285f69;
+  --brand-teal-dark: #1b4b55;
+  --brand-teal-light: #9cdae0;
+  --primary: var(--brand-teal);
   --primary-foreground: #ffffff;
   --secondary: #eaf3f3;
   --secondary-foreground: #144f4f;
@@ -26,13 +29,13 @@
   --highlight: #f5c842;
   --border: #dcebeb;
   --input: #d3e5e5;
-  --ring: #2b9490;
+  --ring: #397f89;
   /* The portal frame: a soft background the sidebar sits on; the active item is a white pill. */
   --sidebar: #eef3f3;
   --sidebar-foreground: #3d5857;
   --sidebar-accent: #ffffff;
   --sidebar-accent-foreground: #0d2b2b;
-  --chart-1: #1a6e6e;
+  --chart-1: var(--brand-teal);
   --chart-2: #4cb8b8;
   --chart-3: #f5c842;
 }
@@ -44,7 +47,7 @@
   --card-foreground: #e0eaea;
   --popover: #122424;
   --popover-foreground: #e0eaea;
-  --primary: #4cb8b8;
+  --primary: var(--brand-teal-light);
   --primary-foreground: #062222;
   --secondary: #1a3333;
   --secondary-foreground: #cfe3e3;
@@ -57,7 +60,7 @@
   --warning: #e7b34a;
   --border: #213d3d;
   --input: #274646;
-  --ring: #4cb8b8;
+  --ring: var(--brand-teal-light);
   --sidebar: #081212;
   --sidebar-foreground: #b7cccc;
   --sidebar-accent: #172e2e;

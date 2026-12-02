@@ -1,8 +1,9 @@
 .canvas {
-  --ink: #17221b;
+  --ink: #14282d;
   --paper: #fff;
   --night: #0c1913;
-  --lime: #def471;
+  --teal-tint: #eaf4f5;
+  --teal-border: #c6d9dd;
   min-height: 100svh;
   color: var(--ink);
   background: var(--paper);
@@ -37,7 +38,7 @@
   min-height: 2.65rem;
   padding-inline: 0.6rem;
   border-radius: 0.5rem;
-  color: #31483a;
+  color: var(--brand-teal-dark);
   font-size: 0.875rem;
   font-weight: 700;
   text-align: center;
@@ -59,13 +60,13 @@
   transition: background-color 160ms ease;
 }
 
-.signIn, .secondary { border-color: #cfd4c8; }
-.signIn:hover, .secondary:hover, .language:hover { color: var(--ink); background: #e9ecdf; }
-.primary { color: var(--ink); background: var(--lime); border-color: #c4d95c; }
-.primary:hover { background: #e9fb9a; }
+.signIn, .secondary { border-color: var(--teal-border); }
+.signIn:hover, .secondary:hover, .language:hover { color: var(--ink); background: var(--teal-tint); }
+.primary { color: #fff; background: var(--brand-teal); border-color: var(--brand-teal); }
+.primary:hover { background: var(--brand-teal-dark); border-color: var(--brand-teal-dark); }
 .language { color: var(--ink); border-radius: 999px; }
 .secondary { cursor: pointer; }
-.canvas :is(a, button):focus-visible { outline: 2px solid #486532; outline-offset: 3px; }
+.canvas :is(a, button):focus-visible { outline: 2px solid var(--brand-teal); outline-offset: 3px; }
 
 .main {
   display: flex;
@@ -81,7 +82,7 @@
 
 .eyebrow {
   margin-bottom: 0.55rem;
-  color: #485b45;
+  color: var(--brand-teal-dark);
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -96,7 +97,7 @@
   text-wrap: balance;
 }
 
-.intro h1 em { color: #4a5e39; }
+.intro h1 em { color: var(--brand-teal); }
 
 :global(html[lang="am"]) .intro h1 {
   font-family: var(--font-ethiopic), sans-serif;
@@ -110,7 +111,7 @@
 .summary {
   max-width: 34rem;
   margin: 0.8rem auto 0;
-  color: #46534a;
+  color: #425b62;
   font-size: 1rem;
   line-height: 1.5;
   text-wrap: pretty;
@@ -203,8 +204,8 @@
 .chapterStack::after { content: ""; }
 
 .chapter {
-  --chapter-accent: #48632d;
-  --chapter-paper: #f5f5e8;
+  --chapter-accent: var(--brand-teal-dark);
+  --chapter-paper: #f2f8f9;
   position: sticky;
   top: var(--chapter-top);
   display: grid;
@@ -214,20 +215,20 @@
   padding: clamp(1rem, 2.4vw, 2rem);
   border: 1px solid #ffffff60;
   border-radius: 1.4rem;
-  color: #18241a;
+  color: var(--ink);
   background: var(--chapter-paper);
   box-shadow: 0 14px 50px #06130a47;
   opacity: var(--chapter-opacity, 1);
 }
 
 .chapter:nth-child(2) {
-  --chapter-accent: #7a5029;
-  --chapter-paper: #f7f1e5;
+  --chapter-accent: var(--brand-teal);
+  --chapter-paper: #eaf4f5;
 }
 
 .chapter:nth-child(3) {
-  --chapter-accent: #2e6554;
-  --chapter-paper: #edf3e9;
+  --chapter-accent: #326b77;
+  --chapter-paper: #edf5f7;
 }
 
 .chapterImage {
@@ -275,7 +276,7 @@
 .chapterCopy {
   max-width: 29rem;
   margin-top: 0.75rem;
-  color: #424e42;
+  color: #425b62;
   font-size: 1rem;
   line-height: 1.55;
 }
@@ -285,9 +286,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.7rem 1rem;
   padding-top: 0.95rem;
-  border-top: 1px solid #24392730;
+  border-top: 1px solid var(--teal-border);
 }
-.chapterDetails dt { color: #4c5948; font-size: 0.8125rem; }
+.chapterDetails dt { color: #425b62; font-size: 0.8125rem; }
 .chapterDetails dd { margin-top: 0.2rem; font-size: 0.95rem; font-weight: 700; }
 
 .customerApp {
@@ -304,15 +305,15 @@
   border-radius: clamp(0.8rem, 2vw, 1.75rem);
   color: #f8faed;
   background:
-    radial-gradient(ellipse at 13% 89%, #6a813a 0%, #38593a 38%, transparent 70%),
-    linear-gradient(120deg, #36583a, #192e24 64%, #10231d);
+    radial-gradient(ellipse at 13% 89%, #326b77 0%, #24505b 38%, transparent 70%),
+    linear-gradient(120deg, #254d58, #172f39 64%, #10242d);
 }
 
 .customerScene::after {
   position: absolute;
   z-index: 2;
   inset: 54% 0 0;
-  background: linear-gradient(transparent, #101f16a3);
+  background: linear-gradient(transparent, #10242da3);
   content: "";
   pointer-events: none;
 }
@@ -320,7 +321,7 @@
 .customerWordmark {
   position: absolute;
   inset: -0.09em 0 auto;
-  color: #e9ffc333;
+  color: #d8f5f833;
   font-size: clamp(10rem, 26vw, 24rem);
   font-weight: 800;
   line-height: 1;
@@ -337,7 +338,7 @@
   width: min(29%, 20rem);
 }
 
-.customerCopy .eyebrow { color: #e2f1b2; }
+.customerCopy .eyebrow { color: var(--brand-teal-light); }
 
 .customerCopy h2 {
   font-family: Georgia, "Times New Roman", serif;
@@ -347,7 +348,7 @@
   text-wrap: balance;
 }
 
-.customerCopy h2 em { color: #e6f59f; }
+.customerCopy h2 em { color: var(--brand-teal-light); }
 
 :global(html[lang="am"]) .customerCopy h2 {
   font-family: var(--font-ethiopic), sans-serif;
@@ -386,11 +387,11 @@
   font-weight: 700;
 }
 
-.playLink { border-color: #d9ef71; color: var(--ink); background: var(--lime); }
-.playLink:hover { background: #e9fb9a; }
-.playStatus { border-color: #e7efcb68; color: #f7faed; background: #213729; }
+.playLink { border-color: var(--brand-teal-light); color: var(--ink); background: var(--brand-teal-light); }
+.playLink:hover { background: #bee9ed; }
+.playStatus { border-color: #cee8ec68; color: #f1fafb; background: #193741; }
 .playLink svg, .playStatus svg { flex: none; }
-.customerScene .playLink:focus-visible { outline-color: #f6ffbc; }
+.customerScene .playLink:focus-visible { outline-color: var(--brand-teal-light); }
 
 .previewPhone {
   position: absolute;
@@ -414,14 +415,14 @@
   padding: clamp(0.65rem, 1.3vw, 1.2rem) clamp(0.42rem, 1vw, 0.9rem);
   overflow: hidden;
   border-radius: 11.2% / 5.45%;
-  color: #17221b;
-  background: linear-gradient(155deg, #ecf3dc, #fafbf7 48%);
+  color: var(--ink);
+  background: linear-gradient(155deg, #e1f0f2, #f8fbfc 48%);
   box-shadow: 0 0 0 1px #121b13;
 }
 
-.phoneHeader { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; color: #233d2c; }
+.phoneHeader { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--brand-teal-dark); }
 .phoneTitle { font-size: clamp(1.05rem, 1.6vw, 1.55rem); font-weight: 750; letter-spacing: -0.037em; }
-.phoneSearch { display: flex; align-items: center; gap: 0.35rem; border-radius: 0.45rem; padding: 0.42rem; color: #46594b; background: #fff; font-size: clamp(0.59rem, 0.74vw, 0.74rem); }
+.phoneSearch { display: flex; align-items: center; gap: 0.35rem; border-radius: 0.45rem; padding: 0.42rem; color: #425b62; background: #fff; font-size: clamp(0.59rem, 0.74vw, 0.74rem); }
 .phoneSearch svg { flex: none; }
 
 .phoneListings { display: grid; min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
@@ -502,9 +503,9 @@
   border-radius: clamp(1.1rem, 3vw, 2.5rem) clamp(1.1rem, 3vw, 2.5rem) 0 0;
   color: #f4f8ec;
   background:
-    repeating-radial-gradient(ellipse at 10% 105%, transparent 0 46px, #e1f3cd12 47px 48px, transparent 49px 83px),
-    radial-gradient(ellipse at 95% 110%, #304c36, transparent 63%),
-    #13251d;
+    repeating-radial-gradient(ellipse at 10% 105%, transparent 0 46px, #d8f5f812 47px 48px, transparent 49px 83px),
+    radial-gradient(ellipse at 95% 110%, #24505b, transparent 63%),
+    #132b34;
 }
 
 .footerKite {
@@ -546,7 +547,7 @@
 .footerNavigation h2 { margin-bottom: 0.85rem; color: #f4f8ec; font-size: clamp(1.1rem, 1.7vw, 1.45rem); font-weight: 700; }
 .footerNavigation ul { display: grid; gap: 0.65rem; }
 .footerNavigation a { color: #dce7d7; font-size: clamp(0.9375rem, 1.2vw, 1.125rem); line-height: 1.45; }
-.footerNavigation a:hover { color: #f7ffe0; text-decoration: underline; text-underline-offset: 0.2em; }
+.footerNavigation a:hover { color: var(--brand-teal-light); text-decoration: underline; text-underline-offset: 0.2em; }
 
 .footerBrand { grid-area: 1 / 2; justify-self: end; max-width: 32rem; text-align: right; }
 .footerName { font-size: clamp(4.5rem, 10vw, 9rem); font-weight: 750; line-height: 0.95; letter-spacing: -0.075em; }
@@ -566,8 +567,8 @@
   font-weight: 650;
 }
 
-.footerAppLink:hover { background: #2b4333; }
-.footer :is(a, button):focus-visible { outline-color: #def471; }
+.footerAppLink:hover { background: #254852; }
+.footer :is(a, button):focus-visible { outline-color: var(--brand-teal-light); }
 .footerBottom { margin-top: clamp(2.25rem, 5vw, 4.5rem); padding-top: 1.2rem; border-top: 1px solid #e5f1db2e; color: #ccdacc; font-size: 0.8125rem; }
 
 @media (max-width: 680px) {
