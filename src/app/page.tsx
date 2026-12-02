@@ -43,18 +43,18 @@ const rentalScenes = [
 ] as const;
 
 const rentalPhotoTiles = [
-  { row: 1, column: 4, image: "/kite-rental-camping.webp" },
-  { row: 1, column: 10, image: "/kite-rental-home.webp" },
-  { row: 2, column: 2, image: "/kite-rental-hosting.webp" },
-  { row: 2, column: 12, image: "/kite-rental-table.webp" },
-  { row: 3, column: 4, image: "/kite-chapter-bookings.webp" },
-  { row: 3, column: 10, image: "/kite-event-reception.webp" },
-  { row: 4, column: 2, image: "/kite-chapter-listings.webp" },
-  { row: 4, column: 12, image: "/kite-rental-stage.webp" },
-  { row: 5, column: 3, image: "/kite-rental-trek.webp" },
-  { row: 5, column: 11, image: "/kite-service-hero.webp" },
-  { row: 7, column: 4, image: "/kite-rental-ceremonies.webp" },
-  { row: 7, column: 10, image: "/kite-chapter-earnings.webp" },
+  { row: 1, column: 5, image: "/kite-rental-camping.webp" },
+  { row: 1, column: 13, image: "/kite-rental-home.webp" },
+  { row: 2, column: 4, image: "/kite-rental-hosting.webp" },
+  { row: 2, column: 14, image: "/kite-rental-table.webp" },
+  { row: 3, column: 6, image: "/kite-chapter-bookings.webp" },
+  { row: 3, column: 12, image: "/kite-event-reception.webp" },
+  { row: 4, column: 4, image: "/kite-chapter-listings.webp" },
+  { row: 4, column: 14, image: "/kite-rental-stage.webp" },
+  { row: 5, column: 5, image: "/kite-rental-trek.webp" },
+  { row: 5, column: 13, image: "/kite-service-hero.webp" },
+  { row: 7, column: 5, image: "/kite-rental-ceremonies.webp" },
+  { row: 7, column: 13, image: "/kite-chapter-earnings.webp" },
 ];
 
 function getGooglePlayUrl(value: string | undefined) {
@@ -192,7 +192,7 @@ export default async function LandingPage() {
           <section id="rental-overview" className={styles.rentalOverview} aria-labelledby="rental-overview-title" data-scroll-stop>
             <div className={styles.rentalTiles} aria-hidden="true">
               <div className={styles.rentalTileBackdrop}>
-                {Array.from({ length: 91 }, (_, index) => <span key={index} />)}
+                {Array.from({ length: 119 }, (_, index) => <span key={index} />)}
               </div>
               <div className={styles.rentalTilePhotos}>
                 {rentalPhotoTiles.map(({ row, column, image }) => (

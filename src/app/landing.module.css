@@ -315,8 +315,8 @@
   z-index: -1;
   top: 50%;
   left: 50%;
-  width: clamp(29rem, 80vw, 62rem);
-  aspect-ratio: 13 / 7;
+  width: clamp(38rem, 94vw, 81rem);
+  aspect-ratio: 17 / 7;
   translate: -50% -50%;
 }
 
@@ -324,7 +324,7 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
+  grid-template-columns: repeat(17, minmax(0, 1fr));
   grid-template-rows: repeat(7, minmax(0, 1fr));
   gap: clamp(0.35rem, 0.75vw, 0.65rem);
 }
