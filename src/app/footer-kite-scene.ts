@@ -6,10 +6,10 @@ const right = new THREE.Vector2(0.49, 0.13);
 const base = new THREE.Vector2(0, -0.74);
 const hub = new THREE.Vector2(0, 0.13);
 const panels = [
-  { tips: [top, left, hub], color: 0xbddb67 },
-  { tips: [top, hub, right], color: 0x557f5b },
-  { tips: [base, hub, left], color: 0x264c36 },
-  { tips: [base, right, hub], color: 0x95b852 },
+  [top, left, hub],
+  [top, hub, right],
+  [base, hub, left],
+  [base, right, hub],
 ];
 
 function sailDepth(x: number, y: number, pressure: number, time: number) {
@@ -73,7 +73,7 @@ function weaveTexture() {
   return texture;
 }
 
-function line(samples: number, color: number, opacity: number, vertexColors = false) {
+function line(samples: number, color: THREE.ColorRepresentation, opacity: number, vertexColors = false) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(samples * 3), 3).setUsage(THREE.DynamicDrawUsage));
   if (vertexColors) geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(samples * 3), 3));
@@ -82,14 +82,14 @@ function line(samples: number, color: number, opacity: number, vertexColors = fa
   return stroke;
 }
 
-function windsweptRibbon() {
+function windsweptRibbon(color: THREE.Color) {
   const segments = 62;
   const geometry = new THREE.BufferGeometry();
   const triangles: number[] = [];
   for (let i = 0; i < segments * 2; i += 2) triangles.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
   geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array((segments + 1) * 6), 3).setUsage(THREE.DynamicDrawUsage));
   geometry.setIndex(triangles);
-  const ribbon = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0xc8df8a, roughness: 0.78, side: THREE.DoubleSide }));
+  const ribbon = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.78, side: THREE.DoubleSide }));
   ribbon.frustumCulled = false;
   return ribbon;
 }
@@ -101,35 +101,38 @@ function windAt(time: number) {
 export function flyKite(frame: HTMLDivElement, canvas: HTMLCanvasElement) {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
   if (!context) return;
+  const theme = getComputedStyle(frame);
+  const primary = new THREE.Color(theme.getPropertyValue("--brand-teal").trim());
+  const deepTeal = new THREE.Color(theme.getPropertyValue("--brand-teal-dark").trim());
+  const paleTeal = new THREE.Color(theme.getPropertyValue("--brand-teal-light").trim());
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(0, 1, 1, 0, 0.1, 3000);
   camera.position.z = 1400;
-  const sunlight = new THREE.DirectionalLight(0xfff4ce, 2.25);
+  const sunlight = new THREE.DirectionalLight(0xf1fbff, 2.25);
   sunlight.position.set(-250, 460, 600);
-  scene.add(sunlight, new THREE.HemisphereLight(0xe9f4ff, 0x446247, 1.55));
+  scene.add(sunlight, new THREE.HemisphereLight(0xe9f4ff, deepTeal, 1.55));
 
   const kite = new THREE.Group();
   const weave = weaveTexture();
-  const sails = panels.map(({ tips, color }) => sailPanel(tips, new THREE.MeshStandardMaterial({
-    color, map: weave, side: THREE.DoubleSide, roughness: 0.84,
+  const sailColors = [primary.clone().lerp(paleTeal, 0.46), primary, deepTeal, primary.clone().lerp(paleTeal, 0.25)];
+  const sails = panels.map((tips, index) => sailPanel(tips, new THREE.MeshStandardMaterial({
+    color: sailColors[index], map: weave, side: THREE.DoubleSide, roughness: 0.84,
   })));
   const seams = [[top, left], [left, base], [base, right], [right, top], [top, base], [left, right]].map(([a, b], index) => ({
-    a, b, stroke: line(28, index < 4 ? 0x416143 : 0x30432e, 0.85),
+    a, b, stroke: line(28, index < 4 ? primary : deepTeal, 0.85),
   }));
-  const tail = windsweptRibbon();
+  const tail = windsweptRibbon(primary.clone().lerp(paleTeal, 0.65));
   const tether = line(84, 0xffffff, 0.63, true);
-  const bridle = line(3, 0x4d6048, 0.84);
-  const anchor = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.4, 24), new THREE.MeshBasicMaterial({ color: 0xa0ae8e }));
+  const bridle = line(3, deepTeal, 0.84);
+  const anchor = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.4, 24), new THREE.MeshBasicMaterial({ color: paleTeal }));
   scene.add(kite, tether, anchor);
   kite.add(...sails, ...seams.map(({ stroke }) => stroke), bridle, tail);
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const basePoint = new THREE.Vector3();
   const join = new THREE.Vector3();
-  const darkGroundCord = new THREE.Color(0x93a87f);
-  const lightGroundCord = new THREE.Color(0x586b4d);
   const cordColor = new THREE.Color();
   let width = 0;
   let height = 0;
@@ -205,7 +208,7 @@ export function flyKite(frame: HTMLDivElement, canvas: HTMLCanvasElement) {
       const y = THREE.MathUtils.lerp(basePoint.y, join.y, s) - slack * sag;
       const flutter = Math.sin(s * 9 - time * 2) * slack;
       cord.setXYZ(i, x + flutter * 1.6, y + flutter * 2.2, THREE.MathUtils.lerp(basePoint.z, join.z, s));
-      cordColor.copy(darkGroundCord).lerp(lightGroundCord, THREE.MathUtils.smoothstep(y, height - clearance - 6, height - clearance + 6));
+      cordColor.copy(paleTeal).lerp(primary, THREE.MathUtils.smoothstep(y, height - clearance - 6, height - clearance + 6));
       tint.setXYZ(i, cordColor.r, cordColor.g, cordColor.b);
     }
     cord.needsUpdate = tint.needsUpdate = true;
