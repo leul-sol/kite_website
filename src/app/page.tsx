@@ -178,7 +178,7 @@ export default async function LandingPage() {
             </div>
           </section>
 
-          <section className={styles.rentalOverview} aria-labelledby="rental-overview-title" data-scroll-stop>
+          <section id="rental-overview" className={styles.rentalOverview} aria-labelledby="rental-overview-title" data-scroll-stop>
             <div className={styles.rentalTiles} aria-hidden="true">
               {Array.from({ length: 55 }, (_, index) => {
                 const Icon = rentalIcons.get(index);

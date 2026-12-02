@@ -312,7 +312,7 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: clamp(18rem, 34vw, 26rem);
+  min-height: 100svh;
   padding: clamp(2.5rem, 5vw, 3.5rem) 1rem;
   overflow: hidden;
 }
@@ -320,8 +320,10 @@
 .rentalTiles {
   position: absolute;
   z-index: -1;
-  inset: clamp(0.75rem, 3vw, 2.25rem);
+  inset-block: 0;
+  inset-inline: clamp(0.75rem, 3vw, 2.25rem);
   max-width: 86rem;
+  max-height: clamp(16.5rem, 28vw, 21.5rem);
   margin: auto;
   display: grid;
   grid-template-columns: repeat(11, minmax(0, 1fr));
