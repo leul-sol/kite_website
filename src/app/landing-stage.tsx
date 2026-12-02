@@ -61,25 +61,14 @@ export function LandingStage() {
 
     const removeWheelStop = keepWheelScrollAtSectionStops(canvas);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const chapters = Array.from(showcase.querySelectorAll<HTMLElement>("[data-chapter]"));
     let frame = 0;
     const update = () => {
       frame = 0;
       const top = showcase.getBoundingClientRect().top;
       const distance = Math.max(1, top + window.scrollY);
       const progress = scrollProgress(1 - top / distance);
-      const reducedMotion = motion.matches;
-      const expansion = reducedMotion ? Number(progress === 1) : easeProgress(progress);
-      const cardFrames = chapters.map((chapter) => chapter.getBoundingClientRect());
-
+      const expansion = motion.matches ? Number(progress === 1) : easeProgress(progress);
       showcase.style.setProperty("--expansion", String(expansion));
-      chapters.slice(0, -1).forEach((chapter, index) => {
-        const current = cardFrames[index];
-        const next = cardFrames[index + 1];
-        const overlap = scrollProgress((current.bottom - next.top) / Math.max(1, current.height));
-        const fade = reducedMotion ? Number(overlap === 1) : easeProgress(overlap);
-        chapter.style.setProperty("--chapter-opacity", String(1 - fade));
-      });
     };
 
     function scheduleUpdate() {

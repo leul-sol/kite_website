@@ -73,7 +73,6 @@ export default async function LandingPage() {
   const chapters = [
     {
       key: "list",
-      image: "/kite-chapter-listings.webp",
       label: t("nav.listings"),
       details: [
         [t("landing.chapter.example"), t("landing.chapter.photography")],
@@ -82,7 +81,6 @@ export default async function LandingPage() {
     },
     {
       key: "book",
-      image: "/kite-chapter-bookings.webp",
       label: t("landing.chapter.bookings"),
       details: [
         [t("landing.chapter.example"), t("landing.chapter.chairs")],
@@ -91,7 +89,6 @@ export default async function LandingPage() {
     },
     {
       key: "earn",
-      image: "/kite-chapter-earnings.webp",
       label: t("landing.chapter.wallet"),
       details: [
         [t("dash.available"), t("money.etb", { amount: "12,500" })],
@@ -157,36 +154,28 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          <section className={styles.showcase} aria-labelledby="landing-chapters" data-scroll-stop>
+          <section id="landing-chapters" className={styles.showcase} aria-labelledby="landing-chapters-title" data-scroll-stop>
             <LandingStage />
-
-            <div className={styles.chapters}>
-              <h2 id="landing-chapters">{t("landing.chapter.title")}</h2>
-              <ol className={styles.chapterStack}>
-                {chapters.map(({ key, image, label, details }, index) => (
-                  <li key={key} className={styles.chapter} data-chapter>
-                    <div className={styles.chapterImage}>
-                      <Image src={image} alt="" fill sizes="(max-width: 680px) 92vw, 430px" />
+            <h2 id="landing-chapters-title" className="sr-only">{t("landing.chapter.title")}</h2>
+            <ol className={styles.chapters}>
+              {chapters.map(({ key, label, details }, index) => (
+                <li key={key} className={styles.chapter} data-scroll-stop>
+                  <div className={styles.chapterContent}>
+                    <div className={styles.chapterProgress} aria-hidden="true">
+                      {chapters.map(({ key: stepKey }, step) => <span key={stepKey} data-reached={step <= index} />)}
                     </div>
-                    <div className={styles.chapterContent}>
-                      <div className={styles.chapterHeader}>
-                        <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                        <p>{label}</p>
-                      </div>
-                      <div>
-                        <h3>{t(`landing.chapter.${key}.title`)}</h3>
-                        <p className={styles.chapterCopy}>{t(`landing.chapter.${key}.text`)}</p>
-                      </div>
-                      <dl className={styles.chapterDetails}>
-                        {details.map(([term, value]) => (
-                          <div key={term}><dt>{term}</dt><dd>{value}</dd></div>
-                        ))}
-                      </dl>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
+                    <p className={styles.chapterLabel}>{label}</p>
+                    <h3>{t(`landing.chapter.${key}.title`)}</h3>
+                    <p className={styles.chapterCopy}>{t(`landing.chapter.${key}.text`)}</p>
+                    <dl className={styles.chapterDetails}>
+                      {details.map(([term, value]) => (
+                        <div key={term}><dt>{term}</dt><dd>{value}</dd></div>
+                      ))}
+                    </dl>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </section>
 
           <section id="rental-overview" className={styles.rentalOverview} aria-labelledby="rental-overview-title" data-scroll-stop>
