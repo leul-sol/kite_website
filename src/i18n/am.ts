@@ -189,6 +189,7 @@ export const am: Record<keyof typeof en, string> = {
   "landing.chapter.book.text": "የዝግጅቱን ዝርዝር ይመልከቱ፣ ከደንበኛዎ ጋር በካይት ይነጋገሩ፣ መቀበል የሚችሏቸውን ጥያቄዎችም ያረጋግጡ።",
   "landing.chapter.earn.title": "ገቢዎን ይከታተሉ",
   "landing.chapter.earn.text": "ያለዎትን ቀሪ ሂሳብ እና በመጠባበቅ ላይ ያለውን የኪራይ ገቢ ይመልከቱ። ትዕዛዞች ሲጠናቀቁ የተለቀቀውን ገቢ ይከታተሉ።",
+  "landing.rentals.overview": "ለእያንዳንዱ ዝግጅት የሚሆኑ የኪራይ ዕቃዎች።",
   "landing.rentals.title": "የኪራይ ምድቦችን ይመልከቱ",
   "landing.rentals.open": "ሁሉንም ምድቦች ይመልከቱ",
   "landing.rentals.close": "የተመረጠውን ይመልከቱ",

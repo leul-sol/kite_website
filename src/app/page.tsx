@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Instrument_Serif } from "next/font/google";
-import { CalendarCheck, CircleHelp, ClipboardCheck, Play, Search, ShoppingBag, Smartphone, Store } from "lucide-react";
+import { Armchair, ArrowDown, Backpack, CalendarCheck, CircleHelp, ClipboardCheck, Lamp, Play, Search, ShoppingBag, Smartphone, Speaker, Store, Tent, Utensils, Wine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -41,6 +41,10 @@ const rentalScenes = [
   { key: "table", image: "/kite-rental-table.webp" },
   { key: "hosting", image: "/kite-rental-hosting.webp" },
 ] as const;
+
+const rentalIcons = new Map([
+  [2, Tent], [8, Lamp], [12, Armchair], [20, Wine], [34, Utensils], [42, Speaker], [46, Backpack],
+]);
 
 function getGooglePlayUrl(value: string | undefined) {
   if (!value) return;
@@ -86,7 +90,7 @@ export default async function LandingPage() {
   ] as const;
 
   return (
-    <div className={styles.canvas}>
+    <div className={`${styles.canvas} ${instrumentSerif.variable}`}>
       <div className={styles.frame}>
         <header className={styles.header}>
           <Link href="/" className={styles.brand}>
@@ -101,7 +105,7 @@ export default async function LandingPage() {
         </header>
 
         <main className={styles.main}>
-          <div className={`${styles.intro} ${instrumentSerif.variable}`}>
+          <div className={styles.intro}>
             <h1>
               {t("landing.headlineStart")}{" "}
               <em>{t("landing.headlineEnd")}</em>
@@ -171,6 +175,21 @@ export default async function LandingPage() {
                   </li>
                 ))}
               </ol>
+            </div>
+          </section>
+
+          <section className={styles.rentalOverview} aria-labelledby="rental-overview-title" data-scroll-stop>
+            <div className={styles.rentalTiles} aria-hidden="true">
+              {Array.from({ length: 55 }, (_, index) => {
+                const Icon = rentalIcons.get(index);
+                return <span key={index}>{Icon && <Icon strokeWidth={1.65} />}</span>;
+              })}
+            </div>
+            <div className={styles.rentalOverviewContent}>
+              <h2 id="rental-overview-title">{t("landing.rentals.overview")}</h2>
+              <a className={styles.primary} href="#kite-rental-categories">
+                {t("landing.rentals.title")} <ArrowDown size={16} aria-hidden="true" />
+              </a>
             </div>
           </section>
 

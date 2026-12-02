@@ -187,6 +187,7 @@ export const en = {
   "landing.chapter.book.text": "Review the event details, talk to your customer in Kite, and confirm the requests you can take.",
   "landing.chapter.earn.title": "Track what you earn",
   "landing.chapter.earn.text": "See your available balance and which rental earnings are still held. Follow released earnings as bookings settle.",
+  "landing.rentals.overview": "Rental gear for every occasion.",
   "landing.rentals.title": "Explore rental categories",
   "landing.rentals.open": "View all rentals",
   "landing.rentals.close": "View featured",

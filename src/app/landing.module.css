@@ -307,6 +307,67 @@
 .chapterDetails dt { color: #425b62; font-size: 0.8125rem; }
 .chapterDetails dd { margin-top: 0.2rem; font-size: 0.95rem; font-weight: 700; }
 
+.rentalOverview {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: min(73rem, calc(100% - 2rem));
+  min-height: clamp(20rem, 47vw, 30rem);
+  margin-inline: auto;
+  padding: 4rem 1rem;
+  overflow: hidden;
+  border: 1px solid #e4eeef;
+  border-radius: clamp(1rem, 2vw, 1.75rem);
+  background: #f8fbfb;
+}
+
+.rentalTiles {
+  position: absolute;
+  z-index: -1;
+  inset: clamp(0.75rem, 3vw, 2.25rem);
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.2rem, 0.65vw, 0.55rem);
+  mask-image: radial-gradient(ellipse at center, #000 48%, transparent 100%);
+}
+
+.rentalTiles span {
+  display: grid;
+  place-items: center;
+  border-radius: clamp(0.3rem, 1vw, 0.75rem);
+  color: var(--brand-teal);
+  background: #eaf3f4;
+}
+
+.rentalTiles span:has(svg) { background: #dcecef; }
+.rentalTiles svg { width: clamp(0.8rem, 2.65vw, 2rem); height: auto; }
+
+.rentalOverviewContent {
+  display: grid;
+  justify-items: center;
+  gap: var(--landing-gap);
+  padding: 1.25rem clamp(0.75rem, 4vw, 3.5rem);
+  text-align: center;
+  background: radial-gradient(ellipse closest-side at center, #f8fbfb 70%, #f8fbfb00 100%);
+}
+
+.rentalOverviewContent h2 {
+  max-width: 14ch;
+  font: 400 clamp(2.65rem, 6.3vw, 5.25rem) / 1.02 var(--font-hero), Georgia, serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+:global(html[lang="am"]) .rentalOverviewContent h2 {
+  max-width: 20ch;
+  font-family: var(--font-ethiopic), sans-serif;
+  font-size: clamp(1.8rem, 4.4vw, 3.25rem);
+  line-height: 1.25;
+  letter-spacing: normal;
+}
+
 .customerApp {
   --customer-frame: clamp(0.75rem, 2.4vw, 2.25rem);
   width: 100%;
