@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Instrument_Serif } from "next/font/google";
-import { Armchair, ArrowDown, Backpack, CalendarCheck, CircleHelp, ClipboardCheck, Lamp, Play, Search, ShoppingBag, Smartphone, Speaker, Store, Tent, Utensils, Wine } from "lucide-react";
+import { Armchair, ArrowDown, Backpack, BedDouble, CalendarCheck, CircleHelp, ClipboardCheck, Lamp, Play, Search, ShoppingBag, Smartphone, Speaker, Store, Tent, Utensils, Wine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -43,7 +43,7 @@ const rentalScenes = [
 ] as const;
 
 const rentalIcons = new Map([
-  [2, Tent], [8, Lamp], [12, Armchair], [20, Wine], [34, Utensils], [42, Speaker], [46, Backpack],
+  [2, Tent], [8, Lamp], [12, Armchair], [20, Wine], [34, Utensils], [42, Speaker], [46, Backpack], [52, BedDouble],
 ]);
 
 function getGooglePlayUrl(value: string | undefined) {
