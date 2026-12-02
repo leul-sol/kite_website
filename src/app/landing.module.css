@@ -315,29 +315,61 @@
   z-index: -1;
   top: 50%;
   left: 50%;
-  width: clamp(28rem, 76vw, 56rem);
-  aspect-ratio: 11 / 5;
+  width: clamp(29rem, 80vw, 62rem);
+  aspect-ratio: 13 / 7;
   translate: -50% -50%;
+}
+
+.rentalTileBackdrop, .rentalTilePhotos {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  grid-template-rows: repeat(5, minmax(0, 1fr));
-  gap: clamp(0.3rem, 0.75vw, 0.65rem);
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.35rem, 0.75vw, 0.65rem);
+}
+
+.rentalTileBackdrop {
   mask-image:
-    radial-gradient(ellipse 35% 57% at center, transparent 52%, #000 100%),
+    radial-gradient(ellipse 34% 51% at center, transparent 55%, #000 100%),
     radial-gradient(ellipse at center, #000 42%, transparent 100%);
   mask-composite: intersect;
 }
 
 .rentalTiles span {
-  display: grid;
-  place-items: center;
   border-radius: clamp(0.3rem, 1vw, 0.75rem);
-  color: var(--brand-teal);
   background: #f0f6f6;
 }
 
-.rentalTiles span:has(svg) { background: #dcecef; }
-.rentalTiles svg { width: clamp(1rem, 2.4vw, 1.85rem); height: auto; }
+.rentalTilePhotos span {
+  position: relative;
+  overflow: hidden;
+  background: #e5efef;
+}
+
+.rentalTilePhotos img {
+  object-fit: cover;
+  opacity: 0.78;
+}
+
+@media (hover: hover) {
+  .rentalTilePhotos img {
+    opacity: 0.55;
+    filter: grayscale(1);
+    transition: opacity 220ms ease, filter 220ms ease, scale 220ms ease;
+  }
+
+  .rentalTilePhotos span:hover img {
+    opacity: 1;
+    filter: none;
+    scale: 1.06;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rentalTilePhotos img { transition: none; }
+  .rentalTilePhotos span:hover img { scale: none; }
+}
 
 .rentalOverviewContent {
   display: grid;

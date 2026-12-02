@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Instrument_Serif } from "next/font/google";
-import { Armchair, ArrowDown, Backpack, BedDouble, CalendarCheck, CircleHelp, ClipboardCheck, Lamp, Play, Search, ShoppingBag, Smartphone, Speaker, Store, Tent, Utensils, Wine } from "lucide-react";
+import { ArrowDown, CalendarCheck, CircleHelp, ClipboardCheck, Play, Search, ShoppingBag, Smartphone, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -42,9 +42,20 @@ const rentalScenes = [
   { key: "hosting", image: "/kite-rental-hosting.webp" },
 ] as const;
 
-const rentalIcons = new Map([
-  [2, Tent], [8, Lamp], [12, Armchair], [20, Wine], [34, Utensils], [42, Speaker], [46, Backpack], [52, BedDouble],
-]);
+const rentalPhotoTiles = [
+  { row: 1, column: 4, image: "/kite-rental-camping.webp" },
+  { row: 1, column: 10, image: "/kite-rental-home.webp" },
+  { row: 2, column: 2, image: "/kite-rental-hosting.webp" },
+  { row: 2, column: 12, image: "/kite-rental-table.webp" },
+  { row: 3, column: 4, image: "/kite-chapter-bookings.webp" },
+  { row: 3, column: 10, image: "/kite-event-reception.webp" },
+  { row: 4, column: 2, image: "/kite-chapter-listings.webp" },
+  { row: 4, column: 12, image: "/kite-rental-stage.webp" },
+  { row: 5, column: 3, image: "/kite-rental-trek.webp" },
+  { row: 5, column: 11, image: "/kite-service-hero.webp" },
+  { row: 7, column: 4, image: "/kite-rental-ceremonies.webp" },
+  { row: 7, column: 10, image: "/kite-chapter-earnings.webp" },
+];
 
 function getGooglePlayUrl(value: string | undefined) {
   if (!value) return;
@@ -180,10 +191,16 @@ export default async function LandingPage() {
 
           <section id="rental-overview" className={styles.rentalOverview} aria-labelledby="rental-overview-title" data-scroll-stop>
             <div className={styles.rentalTiles} aria-hidden="true">
-              {Array.from({ length: 55 }, (_, index) => {
-                const Icon = rentalIcons.get(index);
-                return <span key={index}>{Icon && <Icon strokeWidth={1.65} />}</span>;
-              })}
+              <div className={styles.rentalTileBackdrop}>
+                {Array.from({ length: 91 }, (_, index) => <span key={index} />)}
+              </div>
+              <div className={styles.rentalTilePhotos}>
+                {rentalPhotoTiles.map(({ row, column, image }) => (
+                  <span key={image} style={{ gridArea: `${row} / ${column}` }}>
+                    <Image src={image} alt="" fill sizes="(max-width: 600px) 36px, (max-width: 1200px) 6vw, 72px" />
+                  </span>
+                ))}
+              </div>
             </div>
             <div className={styles.rentalOverviewContent}>
               <h2 id="rental-overview-title">{t("landing.rentals.overview")}</h2>
