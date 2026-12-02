@@ -76,15 +76,19 @@
 .canvas :is(a, button):focus-visible { outline: 2px solid var(--brand-teal); outline-offset: 3px; }
 
 .main {
+  --landing-gap: clamp(1.25rem, 2.6vw, 2rem);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
+  gap: var(--landing-gap);
   min-width: 0;
 }
 
 .intro {
-  padding: clamp(1.75rem, 5vh, 4rem) 0.5rem clamp(0.5rem, 2vh, 1.25rem);
+  display: grid;
+  justify-items: center;
+  gap: var(--landing-gap);
+  padding: var(--landing-gap) 0.5rem 0;
   text-align: center;
 }
 
@@ -98,10 +102,11 @@
 }
 
 .intro h1 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-hero), Georgia, serif;
   font-size: clamp(2.75rem, min(6.7vw, 9.5svh), 6rem);
-  line-height: 0.98;
-  letter-spacing: -0.062em;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -118,7 +123,6 @@
 
 .summary {
   max-width: 34rem;
-  margin: clamp(1.15rem, 2.5vh, 1.75rem) auto 0;
   color: #425b62;
   font-size: 1rem;
   line-height: 1.5;
@@ -129,7 +133,6 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem;
-  margin-top: clamp(1.25rem, 3vh, 1.9rem);
 }
 
 .showcase {

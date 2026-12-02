@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Instrument_Serif } from "next/font/google";
 import { CalendarCheck, CircleHelp, ClipboardCheck, Play, Search, ShoppingBag, Smartphone, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +17,14 @@ import { LandingStage } from "./landing-stage";
 import { RentalGallery } from "./rental-gallery";
 import { FooterKite } from "./footer-kite";
 import styles from "./landing.module.css";
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-hero",
+  display: "swap",
+});
 
 const workflow = [
   { key: "list", icon: Store },
@@ -92,7 +101,7 @@ export default async function LandingPage() {
         </header>
 
         <main className={styles.main}>
-          <div className={styles.intro}>
+          <div className={`${styles.intro} ${instrumentSerif.variable}`}>
             <h1>
               {t("landing.headlineStart")}{" "}
               <em>{t("landing.headlineEnd")}</em>
