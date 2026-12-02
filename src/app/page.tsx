@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Instrument_Serif } from "next/font/google";
-import { ArrowDown, CalendarCheck, CircleHelp, ClipboardCheck, Play, Search, ShoppingBag, Smartphone, Store } from "lucide-react";
+import { ArrowDown, ArrowRight, CalendarCheck, CircleHelp, ClipboardCheck, Package, Play, Search, ShoppingBag, Smartphone, Store, Users, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -30,6 +30,13 @@ const workflow = [
   { key: "list", icon: Store },
   { key: "book", icon: CalendarCheck },
   { key: "deliver", icon: ClipboardCheck },
+] as const;
+
+const providerCapabilities = [
+  { key: "inventory", icon: Package },
+  { key: "bookings", icon: CalendarCheck },
+  { key: "team", icon: Users },
+  { key: "earnings", icon: Wallet },
 ] as const;
 
 const rentalScenes = [
@@ -72,28 +79,16 @@ export default async function LandingPage() {
   const googlePlayUrl = getGooglePlayUrl(process.env.KITE_ANDROID_PLAY_STORE_URL);
   const chapters = [
     {
-      key: "list",
-      label: t("nav.listings"),
-      details: [
-        [t("landing.chapter.example"), t("landing.chapter.photography")],
-        [t("landing.chapter.price"), t("money.etb", { amount: "8,500" }) + " · " + t("offer.perEvent")],
-      ],
+      key: "events",
+      image: "/kite-event-still-life.webp",
     },
     {
-      key: "book",
-      label: t("landing.chapter.bookings"),
-      details: [
-        [t("landing.chapter.example"), t("landing.chapter.chairs")],
-        [t("landing.chapter.bookingStatus"), t("status.CONFIRMED")],
-      ],
+      key: "construction",
+      image: "/kite-workflow-construction.webp",
     },
     {
-      key: "earn",
-      label: t("landing.chapter.wallet"),
-      details: [
-        [t("dash.available"), t("money.etb", { amount: "12,500" })],
-        [t("dash.held"), t("money.etb", { amount: "3,200" })],
-      ],
+      key: "homeTech",
+      image: "/kite-workflow-home-tech.webp",
     },
   ] as const;
 
@@ -155,27 +150,52 @@ export default async function LandingPage() {
           </div>
 
           <section id="landing-chapters" className={styles.showcase} aria-labelledby="landing-chapters-title" data-scroll-stop>
-            <LandingStage />
+            <LandingStage images={chapters.map(({ image }) => image)} />
             <h2 id="landing-chapters-title" className="sr-only">{t("landing.chapter.title")}</h2>
             <ol className={styles.chapters}>
-              {chapters.map(({ key, label, details }, index) => (
-                <li key={key} className={styles.chapter} data-scroll-stop>
+              {chapters.map(({ key }, index) => (
+                <li key={key} className={styles.chapter} data-chapter data-scroll-stop>
                   <div className={styles.chapterContent}>
                     <div className={styles.chapterProgress} aria-hidden="true">
                       {chapters.map(({ key: stepKey }, step) => <span key={stepKey} data-reached={step <= index} />)}
                     </div>
-                    <p className={styles.chapterLabel}>{label}</p>
+                    <p className={styles.chapterLabel}>{t(`landing.chapter.${key}.label`)}</p>
                     <h3>{t(`landing.chapter.${key}.title`)}</h3>
                     <p className={styles.chapterCopy}>{t(`landing.chapter.${key}.text`)}</p>
                     <dl className={styles.chapterDetails}>
-                      {details.map(([term, value]) => (
-                        <div key={term}><dt>{term}</dt><dd>{value}</dd></div>
-                      ))}
+                      <div><dt>{t("landing.chapter.examples")}</dt><dd>{t(`landing.chapter.${key}.examples`)}</dd></div>
+                      <div><dt>{t("landing.chapter.providers")}</dt><dd>{t(`landing.chapter.${key}.providers`)}</dd></div>
                     </dl>
                   </div>
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section id="provider-capabilities" className={styles.providerCapabilities} aria-labelledby="provider-capabilities-title" data-scroll-stop>
+            <div className={styles.providerBanner}>
+              <p>{t("landing.manage.banner")}</p>
+              <Link href="/auth/signup" className={styles.providerBannerLink}>
+                {t("landing.become")} <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className={styles.capabilityLayout}>
+              <div className={styles.capabilityIntro}>
+                <h2 id="provider-capabilities-title">{t("landing.manage.title")}</h2>
+                <p>{t("landing.manage.intro")}</p>
+              </div>
+              <ul className={styles.capabilityList} role="list">
+                {providerCapabilities.map(({ key, icon: Icon }) => (
+                  <li key={key}>
+                    <span className={styles.capabilityIcon}><Icon size={25} strokeWidth={1.6} aria-hidden="true" /></span>
+                    <div>
+                      <h3>{t(`landing.manage.${key}.title`)}</h3>
+                      <p>{t(`landing.manage.${key}.text`)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </section>
 
           <section id="rental-overview" className={styles.rentalOverview} aria-labelledby="rental-overview-title" data-scroll-stop>

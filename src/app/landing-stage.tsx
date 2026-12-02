@@ -50,17 +50,20 @@ function keepWheelScrollAtSectionStops(canvas: HTMLElement) {
   return () => canvas.removeEventListener("wheel", handleWheel);
 }
 
-export function LandingStage() {
+export function LandingStage({ images }: { images: readonly string[] }) {
   const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const stage = stageRef.current;
     const showcase = stage?.parentElement;
     const canvas = showcase?.closest<HTMLElement>(`.${styles.canvas}`);
-    if (!showcase || !canvas) return;
+    if (!stage || !showcase || !canvas) return;
 
     const removeWheelStop = keepWheelScrollAtSectionStops(canvas);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const chapters = Array.from(showcase.querySelectorAll("[data-chapter]"));
+    const backdrops = Array.from(stage.querySelectorAll("[data-chapter-backdrop]"));
+    let activeChapter = 0;
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -69,6 +72,15 @@ export function LandingStage() {
       const progress = scrollProgress(1 - top / distance);
       const expansion = motion.matches ? Number(progress === 1) : easeProgress(progress);
       showcase.style.setProperty("--expansion", String(expansion));
+
+      // Switch as the next chapter's copy enters the viewport, in either scroll direction.
+      const revealLine = window.innerHeight * 0.55;
+      const nextChapter = Math.max(0, chapters.findLastIndex((chapter) => chapter.getBoundingClientRect().top <= revealLine));
+      if (nextChapter !== activeChapter) {
+        // Keep lower layers opaque so transitions only blend the neighboring photos.
+        backdrops.forEach((backdrop, index) => backdrop.toggleAttribute("data-reached", index < nextChapter));
+        activeChapter = nextChapter;
+      }
     };
 
     function scheduleUpdate() {
@@ -93,10 +105,21 @@ export function LandingStage() {
   }, []);
 
   return (
-    <div ref={stageRef} className={styles.stage}>
+    <div ref={stageRef} className={styles.stage} aria-hidden="true">
       <div className={styles.artworkFrame}>
         <div className={styles.photo}>
-          <Image src="/kite-event-still-life.webp" alt="" fill preload sizes="100vw" />
+          <Image src={images[0]} alt="" fill preload sizes="100vw" />
+          {images.slice(1).map((image) => (
+            <Image
+              key={image}
+              src={image}
+              alt=""
+              fill
+              sizes="(max-width: 680px) 150vh, 100vw"
+              className={styles.chapterBackdrop}
+              data-chapter-backdrop
+            />
+          ))}
         </div>
       </div>
     </div>
