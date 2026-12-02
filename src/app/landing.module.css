@@ -9,13 +9,6 @@
   background: var(--paper);
 }
 
-:global(html):has(.canvas) { scroll-snap-type: y proximity; }
-
-.canvas [data-scroll-stop] {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-
 .frame {
   display: grid;
   grid-template-rows: auto 1fr auto;
