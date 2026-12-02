@@ -172,7 +172,6 @@ export const am: Record<keyof typeof en, string> = {
   "invite.expires": "ይህ ሊንክ በ{date} ጊዜው ያልፋል።",
 
   // Landing page
-  "landing.badge": "ለዝግጅት አገልግሎትና ኪራይ ንግዶች",
   "landing.headlineStart": "የእርስዎ አገልግሎት።",
   "landing.headlineEnd": "የደንበኞችዎ ቀጣይ ዝግጅት።",
   "landing.intro": "የፎቶግራፍ፣ የማስዋቢያ፣ የምግብ ዝግጅት ወይም የኪራይ አገልግሎትዎን በካይት ያስመዝግቡ። ትዕዛዞችን ይቀበሉ እና ሥራዎን በአንድ ቦታ ይከታተሉ።",

@@ -170,7 +170,6 @@ export const en = {
   "invite.expires": "This link expires on {date}.",
 
   // Landing page
-  "landing.badge": "For event service and rental businesses",
   "landing.headlineStart": "Your services.",
   "landing.headlineEnd": "Their next event.",
   "landing.intro": "Put your photography, décor, catering, or rentals on Kite. Take bookings and keep every job in one place.",

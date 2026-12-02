@@ -93,7 +93,6 @@ export default async function LandingPage() {
 
         <main className={styles.main}>
           <div className={styles.intro}>
-            <p className={styles.eyebrow}>{t("landing.badge")}</p>
             <h1>
               {t("landing.headlineStart")}{" "}
               <em>{t("landing.headlineEnd")}</em>
@@ -111,7 +110,7 @@ export default async function LandingPage() {
                 </DialogTrigger>
                 <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-auto rounded-3xl sm:p-8" showCloseButton={false}>
                   <DialogTitle className="text-xl">{t("landing.how")}</DialogTitle>
-                  <DialogDescription>{t("landing.badge")}</DialogDescription>
+                  <DialogDescription>{t("landing.intro")}</DialogDescription>
                   <ol className="grid gap-5 py-2">
                     {workflow.map(({ key, icon: Icon }) => (
                       <li key={key} className="flex items-start gap-3">
