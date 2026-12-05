@@ -17,7 +17,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       <div className="absolute -right-24 -top-24 size-96 rounded-full bg-white/10" />
       <div className="absolute -bottom-32 -left-16 size-80 rounded-full bg-white/5" />
       <Link href="/" className="relative flex items-center gap-2 text-lg font-semibold">
-        <img src="/kite-mark.png" alt="" className="size-8 rounded-lg bg-white/90 p-1" />Kite <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs font-medium">{t("brand.forProviders")}</span>
+        <img src="/kite-embossed-mark.png" alt="" className="size-8 rounded-lg bg-white/90 p-1" />Kite <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs font-medium">{t("brand.forProviders")}</span>
       </Link>
       <div className="relative my-auto max-w-md space-y-8">
         <h1 className="text-4xl font-semibold leading-tight tracking-tight">{t("auth.headline")}</h1>
@@ -32,7 +32,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
     <main className="relative flex flex-col items-center justify-center px-4 py-10 sm:px-8">
       <LanguageSwitch className="absolute right-4 top-4" />
       <Link href="/" className="mb-8 flex items-center gap-2 text-lg font-semibold lg:hidden">
-        <img src="/kite-mark.png" alt="" className="size-8" />Kite
+        <img src="/kite-embossed-mark.png" alt="" className="size-8" />Kite
       </Link>
       <div className="w-full max-w-sm fade-in">{children}</div>
     </main>

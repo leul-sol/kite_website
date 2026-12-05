@@ -5,12 +5,6 @@ const left = new THREE.Vector2(-0.49, 0.13);
 const right = new THREE.Vector2(0.49, 0.13);
 const base = new THREE.Vector2(0, -0.74);
 const hub = new THREE.Vector2(0, 0.13);
-const panels = [
-  [top, left, hub],
-  [top, hub, right],
-  [base, hub, left],
-  [base, right, hub],
-];
 
 function sailDepth(x: number, y: number, pressure: number, time: number) {
   const taper = y > hub.y ? (top.y - y) / (top.y - hub.y) : (y - base.y) / (hub.y - base.y);
@@ -20,59 +14,6 @@ function sailDepth(x: number, y: number, pressure: number, time: number) {
   return 0.085 * taper + billow * (pressure + 0.018 * ripple);
 }
 
-function sailPanel(tips: THREE.Vector2[], material: THREE.Material) {
-  const divisions = 21;
-  const vertices: number[] = [];
-  const uvs: number[] = [];
-  const triangles: number[] = [];
-  const [a, b, c] = tips;
-  for (let row = 0; row <= divisions; row++) {
-    const start = vertices.length / 3;
-    const previous = start - (divisions - row + 2);
-    for (let column = 0; column <= divisions - row; column++) {
-      const u = row / divisions;
-      const v = column / divisions;
-      const x = a.x + (b.x - a.x) * u + (c.x - a.x) * v;
-      const y = a.y + (b.y - a.y) * u + (c.y - a.y) * v;
-      vertices.push(x, y, 0);
-      uvs.push(x + 0.5, y + 0.75);
-      if (row > 0) {
-        triangles.push(previous + column, start + column, previous + column + 1);
-        if (column > 0) triangles.push(previous + column, start + column - 1, start + column);
-      }
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3).setUsage(THREE.DynamicDrawUsage));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  geometry.setIndex(triangles);
-  const panel = new THREE.Mesh(geometry, material);
-  panel.frustumCulled = false;
-  return panel;
-}
-
-function weaveTexture() {
-  const side = 64;
-  const data = new Uint8Array(side * side * 4);
-  for (let y = 0; y < side; y++) {
-    for (let x = 0; x < side; x++) {
-      const index = (y * side + x) * 4;
-      const thread = 232 + (x % 4 === 0 ? -22 : 0) + (y % 4 === 0 ? -12 : 0);
-      const fleck = ((x * 83 + y * 37 + x * y * 13) % 19) - 9;
-      data.set([thread + fleck, thread + fleck, thread + fleck, 255], index);
-    }
-  }
-  const texture = new THREE.DataTexture(data, side, side);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(3, 3);
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.generateMipmaps = true;
-  texture.needsUpdate = true;
-  return texture;
-}
-
 function line(samples: number, color: THREE.ColorRepresentation, opacity: number, vertexColors = false) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(samples * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -80,18 +21,6 @@ function line(samples: number, color: THREE.ColorRepresentation, opacity: number
   const stroke = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color, opacity, transparent: opacity < 1, vertexColors }));
   stroke.frustumCulled = false;
   return stroke;
-}
-
-function windsweptRibbon(color: THREE.Color) {
-  const segments = 62;
-  const geometry = new THREE.BufferGeometry();
-  const triangles: number[] = [];
-  for (let i = 0; i < segments * 2; i += 2) triangles.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
-  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array((segments + 1) * 6), 3).setUsage(THREE.DynamicDrawUsage));
-  geometry.setIndex(triangles);
-  const ribbon = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.78, side: THREE.DoubleSide }));
-  ribbon.frustumCulled = false;
-  return ribbon;
 }
 
 function windAt(time: number) {
@@ -110,25 +39,16 @@ export function flyKite(frame: HTMLDivElement, canvas: HTMLCanvasElement) {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(0, 1, 1, 0, 0.1, 3000);
   camera.position.z = 1400;
-  const sunlight = new THREE.DirectionalLight(0xf1fbff, 2.25);
-  sunlight.position.set(-250, 460, 600);
-  scene.add(sunlight, new THREE.HemisphereLight(0xe9f4ff, deepTeal, 1.55));
-
   const kite = new THREE.Group();
-  const weave = weaveTexture();
-  const sailColors = [primary.clone().lerp(paleTeal, 0.46), primary, deepTeal, primary.clone().lerp(paleTeal, 0.25)];
-  const sails = panels.map((tips, index) => sailPanel(tips, new THREE.MeshStandardMaterial({
-    color: sailColors[index], map: weave, side: THREE.DoubleSide, roughness: 0.84,
-  })));
   const seams = [[top, left], [left, base], [base, right], [right, top], [top, base], [left, right]].map(([a, b], index) => ({
     a, b, stroke: line(28, index < 4 ? primary : deepTeal, 0.85),
   }));
-  const tail = windsweptRibbon(primary.clone().lerp(paleTeal, 0.65));
+  const tail = line(63, primary, 0.75);
   const tether = line(84, 0xffffff, 0.63, true);
   const bridle = line(3, deepTeal, 0.84);
   const anchor = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.4, 24), new THREE.MeshBasicMaterial({ color: paleTeal }));
   scene.add(kite, tether, anchor);
-  kite.add(...sails, ...seams.map(({ stroke }) => stroke), bridle, tail);
+  kite.add(...seams.map(({ stroke }) => stroke), bridle, tail);
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const basePoint = new THREE.Vector3();
@@ -137,6 +57,7 @@ export function flyKite(frame: HTMLDivElement, canvas: HTMLCanvasElement) {
   let width = 0;
   let height = 0;
   let clearance = 0;
+  let rise = 0;
   let size = 0;
   let time = 0.8;
   let lastFrame = 0;
@@ -152,16 +73,10 @@ export function flyKite(frame: HTMLDivElement, canvas: HTMLCanvasElement) {
     if (!width || !height || contextLost) return;
     const gust = windAt(time);
     const origin = width - Math.max(20, width * 0.058, size * 0.69);
+    const flightTop = Math.max(16, clearance - rise - size * 0.32);
     kite.scale.setScalar(size);
-    kite.position.set(origin + drift * size, height - clearance + (0.16 + lift) * size, 0);
+    kite.position.set(origin + drift * size, height - flightTop - (0.79 - lift) * size, 0);
     kite.rotation.set(-0.18 + gust * 0.13, -0.31 + Math.sin(time * 1.4) * 0.23, roll);
-
-    for (const sail of sails) {
-      const position = sail.geometry.getAttribute("position");
-      for (let i = 0; i < position.count; i++) position.setZ(i, sailDepth(position.getX(i), position.getY(i), pressure, time));
-      position.needsUpdate = true;
-      sail.geometry.computeVertexNormals();
-    }
 
     for (const { a, b, stroke } of seams) {
       const position = stroke.geometry.getAttribute("position");
@@ -176,20 +91,16 @@ export function flyKite(frame: HTMLDivElement, canvas: HTMLCanvasElement) {
 
     // The gust travels down the ribbon, with more freedom toward the trailing tip.
     const ribbon = tail.geometry.getAttribute("position");
-    for (let i = 0; i < ribbon.count / 2; i++) {
-      const s = i / (ribbon.count / 2 - 1);
+    for (let i = 0; i < ribbon.count; i++) {
+      const s = i / (ribbon.count - 1);
       const wave = 15 * s - time * 4.1;
       const flutter = Math.sin(wave + Math.sin(s * 8 - time * 1.3));
       const x = -0.78 * s - 0.18 * s * s + flutter * s * 0.17;
       const y = base.y - s * (0.88 + gust * 0.08) + Math.sin(wave) * s * 0.045;
       const z = Math.cos(wave) * s * 0.12;
-      const twist = wave * 0.55;
-      const span = (0.025 - 0.020 * s) * (0.85 + 0.15 * Math.cos(wave));
-      ribbon.setXYZ(i * 2, x - span * Math.cos(twist), y + span * 0.45, z - span * Math.sin(twist));
-      ribbon.setXYZ(i * 2 + 1, x + span * Math.cos(twist), y - span * 0.45, z + span * Math.sin(twist));
+      ribbon.setXYZ(i, x, y, z);
     }
     ribbon.needsUpdate = true;
-    tail.geometry.computeVertexNormals();
 
     const bridlePoints = bridle.geometry.getAttribute("position");
     bridlePoints.setXYZ(0, 0, 0.31, sailDepth(0, 0.31, pressure, time));
@@ -220,7 +131,8 @@ export function flyKite(frame: HTMLDivElement, canvas: HTMLCanvasElement) {
     width = frame.clientWidth;
     height = frame.clientHeight;
     clearance = height - (frame.parentElement?.clientHeight ?? height);
-    size = THREE.MathUtils.clamp(width * 0.195, 121, 267);
+    rise = parseFloat(getComputedStyle(frame).paddingBlockStart);
+    size = THREE.MathUtils.clamp(Math.min(width * 0.17, (height - rise) * 0.48), 58, 148);
     basePoint.set(Math.max(18, width * 0.029), 20, 0);
     anchor.position.copy(basePoint);
     renderer.setSize(width, height, false);
@@ -285,11 +197,10 @@ export function flyKite(frame: HTMLDivElement, canvas: HTMLCanvasElement) {
     canvas.removeEventListener("webglcontextlost", loseContext);
     canvas.removeEventListener("webglcontextrestored", restoreContext);
     delete frame.dataset.rendered;
-    for (const object of [...sails, ...seams.map(({ stroke }) => stroke), tail, bridle, tether, anchor]) {
+    for (const object of [...seams.map(({ stroke }) => stroke), tail, bridle, tether, anchor]) {
       object.geometry.dispose();
       object.material.dispose();
     }
-    weave.dispose();
     renderer.dispose();
   };
 }

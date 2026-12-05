@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PortalLink as Link } from "@/components/shell/PortalLink";
 import { ArrowRight, Clock, LockKeyhole, MessageSquare, Package, Plus, RefreshCw, ShoppingBag, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

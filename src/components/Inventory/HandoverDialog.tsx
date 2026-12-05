@@ -15,9 +15,12 @@ import { useT } from "@/i18n/I18nProvider";
  * Check-out and check-in notes for a booking. Notes cannot be edited afterwards, so they can
  * back up a dispute. Finding issues on check-in offers to take damaged units out of service.
  */
-export default function HandoverDialog({ bookingId, onClose, scope = "provider" }: { bookingId: string; onClose: () => void; scope?: "provider" | "team" }) {
-  const read = scope === "team" ? api.getTeamHandovers : api.getHandovers;
-  const write = scope === "team" ? api.addTeamHandover : api.addHandover;
+export default function HandoverDialog({ bookingId, onClose, scope = "provider", source }: {
+  bookingId: string; onClose: () => void; scope?: "provider" | "team";
+  source?: Pick<typeof api, "getHandovers" | "addHandover">;
+}) {
+  const read = source?.getHandovers ?? (scope === "team" ? api.getTeamHandovers : api.getHandovers);
+  const write = source?.addHandover ?? (scope === "team" ? api.addTeamHandover : api.addHandover);
   const [notes, setNotes] = useState<Handover[]>(), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const [kind, setKind] = useState<Handover["kind"]>("CHECK_OUT"), [condition, setCondition] = useState<Handover["condition"]>("GOOD");
   const [note, setNote] = useState("");
@@ -37,7 +40,7 @@ export default function HandoverDialog({ bookingId, onClose, scope = "provider" 
       setNotes(list => [...(list ?? []), saved]); setNote("");
       toast.success(kind === "CHECK_OUT" ? t("ho.outRecorded") : t("ho.inRecorded"));
       // Team members can't change inventory; the owner sees the note and takes units out of service.
-      setOfferReport(scope === "provider" && kind === "CHECK_IN" && condition === "ISSUES");
+      setOfferReport(!source && scope === "provider" && kind === "CHECK_IN" && condition === "ISSUES");
       if (kind === "CHECK_OUT") setKind("CHECK_IN");
       setCondition("GOOD");
     } catch (cause) { setError(err(cause, "common.tryAgain")); } finally { setBusy(false); }
@@ -88,8 +91,8 @@ export default function HandoverDialog({ bookingId, onClose, scope = "provider" 
             placeholder={condition === "ISSUES" ? t("ho.issuesPlaceholder") : t("ho.goodPlaceholder")} />
         </Field>
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>{t("common.close")}</Button>
-          <Button disabled={busy}>{busy ? t("common.saving") : t("ho.save")}</Button>
+          <Button type="button" data-handover-action="close" variant="outline" disabled={busy} onClick={onClose}>{t("common.close")}</Button>
+          <Button data-handover-action="save" disabled={busy}>{busy ? t("common.saving") : t("ho.save")}</Button>
         </div>
       </form>
     </DialogContent>

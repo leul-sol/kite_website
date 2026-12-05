@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Instrument_Serif } from "next/font/google";
-import { ArrowDown, ArrowRight, CalendarCheck, CircleHelp, ClipboardCheck, Package, Play, Search, ShoppingBag, Smartphone, Store, Users, Wallet } from "lucide-react";
+import { CalendarCheck, CircleHelp, ClipboardCheck, Play, Search, ShoppingBag, Smartphone, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,17 +13,10 @@ import {
 import { getT } from "@/i18n/server";
 import { LanguageSwitch } from "@/i18n/LanguageSwitch";
 import { LandingStage } from "./landing-stage";
-import { RentalGallery } from "./rental-gallery";
+import { LandingBusiness } from "./landing-business";
+import { LandingTeam } from "./landing-team";
 import { FooterKite } from "./footer-kite";
 import styles from "./landing.module.css";
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-hero",
-  display: "swap",
-});
 
 const workflow = [
   { key: "list", icon: Store },
@@ -32,37 +24,12 @@ const workflow = [
   { key: "deliver", icon: ClipboardCheck },
 ] as const;
 
-const providerCapabilities = [
-  { key: "inventory", icon: Package },
-  { key: "bookings", icon: CalendarCheck },
-  { key: "team", icon: Users },
-  { key: "earnings", icon: Wallet },
+const eventPhotos = [
+  { key: "ceremony", image: "/kite-rental-ceremonies.webp" },
+  { key: "seating", image: "/kite-event-seating.webp" },
+  { key: "tableware", image: "/kite-rental-table.webp" },
+  { key: "linens", image: "/kite-chapter-bookings.webp" },
 ] as const;
-
-const rentalScenes = [
-  { key: "camping", image: "/kite-rental-camping.webp" },
-  { key: "ceremonies", image: "/kite-rental-ceremonies.webp" },
-  { key: "home", image: "/kite-rental-home.webp" },
-  { key: "trek", image: "/kite-rental-trek.webp" },
-  { key: "stage", image: "/kite-rental-stage.webp" },
-  { key: "table", image: "/kite-rental-table.webp" },
-  { key: "hosting", image: "/kite-rental-hosting.webp" },
-] as const;
-
-const rentalPhotoTiles = [
-  { row: 1, column: 5, image: "/kite-rental-camping.webp" },
-  { row: 1, column: 13, image: "/kite-rental-home.webp" },
-  { row: 2, column: 4, image: "/kite-rental-hosting.webp" },
-  { row: 2, column: 14, image: "/kite-rental-table.webp" },
-  { row: 3, column: 6, image: "/kite-chapter-bookings.webp" },
-  { row: 3, column: 12, image: "/kite-event-reception.webp" },
-  { row: 4, column: 4, image: "/kite-chapter-listings.webp" },
-  { row: 4, column: 14, image: "/kite-rental-stage.webp" },
-  { row: 5, column: 5, image: "/kite-rental-trek.webp" },
-  { row: 5, column: 13, image: "/kite-service-hero.webp" },
-  { row: 7, column: 5, image: "/kite-rental-ceremonies.webp" },
-  { row: 7, column: 13, image: "/kite-chapter-earnings.webp" },
-];
 
 function getGooglePlayUrl(value: string | undefined) {
   if (!value) return;
@@ -77,27 +44,13 @@ function getGooglePlayUrl(value: string | undefined) {
 export default async function LandingPage() {
   const { t } = await getT();
   const googlePlayUrl = getGooglePlayUrl(process.env.KITE_ANDROID_PLAY_STORE_URL);
-  const chapters = [
-    {
-      key: "events",
-      image: "/kite-event-still-life.webp",
-    },
-    {
-      key: "construction",
-      image: "/kite-workflow-construction.webp",
-    },
-    {
-      key: "homeTech",
-      image: "/kite-workflow-home-tech.webp",
-    },
-  ] as const;
 
   return (
-    <div className={`${styles.canvas} ${instrumentSerif.variable}`}>
+    <div className={styles.canvas}>
       <div className={styles.frame}>
         <header className={styles.header}>
           <Link href="/" className={styles.brand}>
-            <Image src="/kite-mark.png" alt="" width={28} height={28} />
+            <Image src="/kite-embossed-mark.png" alt="" width={28} height={28} />
             Kite
           </Link>
           <nav className={styles.nav}>
@@ -149,89 +102,47 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          <section id="landing-chapters" className={styles.showcase} aria-labelledby="landing-chapters-title" data-scroll-stop>
-            <LandingStage images={chapters.map(({ image }) => image)} />
-            <h2 id="landing-chapters-title" className="sr-only">{t("landing.chapter.title")}</h2>
-            <ol className={styles.chapters}>
-              {chapters.map(({ key }, index) => (
-                <li key={key} className={styles.chapter} data-chapter data-scroll-stop>
+          <div className={styles.eventSequence}>
+            <section id="landing-chapters" className={styles.showcase} aria-labelledby="landing-chapters-title" data-scroll-stop>
+              <LandingStage
+                label={t("landing.chapter.events.showcase")}
+                previousLabel={t("landing.chapter.events.previous")}
+                nextLabel={t("landing.chapter.events.next")}
+                itemLabels={{
+                  camera: t("landing.chapter.events.camera"),
+                  seating: t("landing.eventPhotos.caption.seating"),
+                  lighting: t("landing.eventPhotos.caption.lighting"),
+                }}
+              />
+              <h2 id="landing-chapters-title" className="sr-only">{t("landing.chapter.title")}</h2>
+              <div className={styles.chapters}>
+                <div className={styles.chapter} data-scroll-stop>
                   <div className={styles.chapterContent}>
-                    <div className={styles.chapterProgress} aria-hidden="true">
-                      {chapters.map(({ key: stepKey }, step) => <span key={stepKey} data-reached={step <= index} />)}
-                    </div>
-                    <p className={styles.chapterLabel}>{t(`landing.chapter.${key}.label`)}</p>
-                    <h3>{t(`landing.chapter.${key}.title`)}</h3>
-                    <p className={styles.chapterCopy}>{t(`landing.chapter.${key}.text`)}</p>
+                    <h3>{t("landing.chapter.events.title")}</h3>
+                    <p className={styles.chapterCopy}>{t("landing.chapter.events.text")}</p>
                     <dl className={styles.chapterDetails}>
-                      <div><dt>{t("landing.chapter.examples")}</dt><dd>{t(`landing.chapter.${key}.examples`)}</dd></div>
-                      <div><dt>{t("landing.chapter.providers")}</dt><dd>{t(`landing.chapter.${key}.providers`)}</dd></div>
+                      <div><dt>{t("landing.chapter.examples")}</dt><dd>{t("landing.chapter.events.examples")}</dd></div>
+                      <div><dt>{t("landing.chapter.providers")}</dt><dd>{t("landing.chapter.events.providers")}</dd></div>
                     </dl>
                   </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section id="provider-capabilities" className={styles.providerCapabilities} aria-labelledby="provider-capabilities-title" data-scroll-stop>
-            <div className={styles.providerBanner}>
-              <p>{t("landing.manage.banner")}</p>
-              <Link href="/auth/signup" className={styles.providerBannerLink}>
-                {t("landing.become")} <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-            <div className={styles.capabilityLayout}>
-              <div className={styles.capabilityIntro}>
-                <h2 id="provider-capabilities-title">{t("landing.manage.title")}</h2>
-                <p>{t("landing.manage.intro")}</p>
+                </div>
               </div>
-              <ul className={styles.capabilityList} role="list">
-                {providerCapabilities.map(({ key, icon: Icon }) => (
-                  <li key={key}>
-                    <span className={styles.capabilityIcon}><Icon size={25} strokeWidth={1.6} aria-hidden="true" /></span>
-                    <div>
-                      <h3>{t(`landing.manage.${key}.title`)}</h3>
-                      <p>{t(`landing.manage.${key}.text`)}</p>
-                    </div>
+            </section>
+
+            <section id="event-rental-photos" className={styles.eventPhotoGallery} aria-label={t("landing.eventPhotos.label")}>
+              <ul className={styles.eventPhotoStrip} role="list">
+                {eventPhotos.map(({ key, image }) => (
+                  <li key={key} data-photo={key} className={styles.eventPhotoMedia}>
+                    <Image src={image} alt={t(`landing.eventPhotos.${key}`)} fill sizes="(max-width: 780px) max(43vw, 51svh), max(24vw, 92svh)" />
+                    <p className={styles.eventPhotoCaption} aria-hidden="true">{t(`landing.eventPhotos.caption.${key}`)}</p>
                   </li>
                 ))}
               </ul>
-            </div>
-          </section>
+            </section>
+          </div>
 
-          <section id="rental-overview" className={styles.rentalOverview} aria-labelledby="rental-overview-title" data-scroll-stop>
-            <div className={styles.rentalTiles} aria-hidden="true">
-              <div className={styles.rentalTileBackdrop}>
-                {Array.from({ length: 119 }, (_, index) => <span key={index} />)}
-              </div>
-              <div className={styles.rentalTilePhotos}>
-                {rentalPhotoTiles.map(({ row, column, image }) => (
-                  <span key={image} style={{ gridArea: `${row} / ${column}` }}>
-                    <Image src={image} alt="" fill sizes="(max-width: 600px) 36px, (max-width: 1200px) 6vw, 72px" />
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className={styles.rentalOverviewContent}>
-              <h2 id="rental-overview-title">{t("landing.rentals.overview")}</h2>
-              <a className={styles.primary} href="#kite-rental-categories">
-                {t("landing.rentals.title")} <ArrowDown size={16} aria-hidden="true" />
-              </a>
-            </div>
-          </section>
-
-          <RentalGallery
-            title={t("landing.rentals.title")}
-            openLabel={t("landing.rentals.open")}
-            closeLabel={t("landing.rentals.close")}
-            previousLabel={t("landing.rentals.previous")}
-            nextLabel={t("landing.rentals.next")}
-            scenes={rentalScenes.map(({ key, image }) => ({
-              image,
-              title: t(`landing.rentals.${key}.title`),
-              label: t(`landing.rentals.${key}.label`),
-              description: t(`landing.rentals.${key}.text`),
-            }))}
-          />
+          <LandingBusiness t={t} />
+          <LandingTeam t={t} />
 
           <section id="kite-customer-app" className={styles.customerApp} aria-labelledby="kite-customer-app-title" data-scroll-stop>
             <div className={styles.customerScene}>
@@ -241,7 +152,7 @@ export default async function LandingPage() {
                 <Image className={styles.handsetPhoto} src="/kite-app-handset.webp" alt="" fill sizes="(max-width: 700px) 70vw, 510px" />
                 <div className={styles.phoneScreen}>
                   <div className={styles.phoneHeader}>
-                    <Image src="/kite-mark.png" alt="" width={22} height={22} />
+                    <Image src="/kite-embossed-mark.png" alt="" width={22} height={22} />
                     <ShoppingBag size={16} />
                   </div>
                   <p className={styles.phoneTitle}>{t("landing.app.explore")}</p>
@@ -289,36 +200,59 @@ export default async function LandingPage() {
           </section>
         </main>
 
-        <footer className={styles.footer}>
-          <FooterKite />
-          <div className={styles.footerInterior}>
-            <div className={styles.footerBrand}>
-              <p className={styles.footerName}>Kite</p>
-              <p className={styles.footerTagline}>{t("landing.footer.tagline")}</p>
-              <div className={styles.footerActions}>
-                <Link className={styles.primary} href="/auth/signup">{t("landing.become")}</Link>
-                <a className={styles.footerAppLink} href="#kite-customer-app">{t("landing.app.nav")}</a>
+        <footer>
+          <div className={styles.footerPanel}>
+            <div className={styles.footerInterior}>
+              <div className={styles.footerIntro}>
+                <div className={styles.footerBrand}>
+                  <Link className={styles.footerWordmark} href="/">
+                    <Image src="/kite-embossed-mark.png" alt="" width={42} height={42} />
+                    Kite
+                  </Link>
+                  <p>{t("landing.footer.tagline")}</p>
+                </div>
+                <div className={styles.footerApp}>
+                  <h2>{t("landing.app.audience")}</h2>
+                  <p>{t("landing.app.text")}</p>
+                  <a className={styles.footerAppLink} href={googlePlayUrl ?? "#kite-customer-app"}>
+                    <Smartphone size={16} aria-hidden="true" />
+                    {t(googlePlayUrl ? "landing.app.install" : "landing.app.nav")}
+                  </a>
+                </div>
               </div>
-            </div>
 
-            <nav className={styles.footerNavigation} aria-label={t("landing.footer.navigation")}>
-              <div>
-                <h2>{t("landing.footer.providers")}</h2>
-                <ul>
-                  <li><a href="#landing-chapters">{t("landing.chapter.title")}</a></li>
-                  <li><Link href="/auth/login">{t("common.signIn")}</Link></li>
-                </ul>
+              <nav className={styles.footerNavigation} aria-label={t("landing.footer.navigation")}>
+                <div>
+                  <h2>{t("landing.footer.providers")}</h2>
+                  <ul>
+                    <li><Link href="/auth/signup">{t("landing.become")}</Link></li>
+                    <li><a href="#provider-tools">{t("landing.business.footerLink")}</a></li>
+                    <li><a href="#landing-chapters">{t("landing.chapter.title")}</a></li>
+                  </ul>
+                </div>
+                <div>
+                  <h2>{t("landing.footer.rentals")}</h2>
+                  <ul>
+                    <li><a href="#event-rental-photos">{t("landing.eventPhotos.label")}</a></li>
+                  </ul>
+                </div>
+                <div>
+                  <h2>{t("landing.footer.account")}</h2>
+                  <ul>
+                    <li><Link href="/auth/login">{t("common.signIn")}</Link></li>
+                    <li><Link href="/auth/forgot-password">{t("auth.forgot.title")}</Link></li>
+                  </ul>
+                </div>
+              </nav>
+              <p className={styles.footerBottom}>© {new Date().getFullYear()} Kite</p>
+            </div>
+            <div className={styles.footerVista} aria-hidden="true">
+              <div className={styles.footerCity}>
+                <Image src="/kite-footer-skyline-outline.svg" alt="" fill unoptimized />
               </div>
-              <div>
-                <h2>{t("landing.app.audience")}</h2>
-                <ul>
-                  <li><a href="#kite-rental-categories">{t("landing.rentals.title")}</a></li>
-                  <li><a href="#kite-customer-app">{t("landing.app.nav")}</a></li>
-                </ul>
-              </div>
-            </nav>
+              <FooterKite />
+            </div>
           </div>
-          <div className={styles.footerBottom}>© {new Date().getFullYear()} Kite</div>
         </footer>
       </div>
     </div>

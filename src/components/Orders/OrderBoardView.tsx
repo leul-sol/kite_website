@@ -39,7 +39,7 @@ export default function OrderBoardView(props: {
       {props.pending.target === "CANCELLED" && <p className="text-sm">{t("ord.cancelNote")}</p>}
       {props.pending.target === "COMPLETED" && <p className="text-sm">{t("ord.completeNote")}</p>}
       <div className="flex gap-2">
-        <Button disabled={disabled} onClick={props.onConfirm}>{t("ord.confirmAction")}</Button>
+        <Button data-order-action="confirm" disabled={disabled} onClick={props.onConfirm}>{t("ord.confirmAction")}</Button>
         <Button variant="outline" disabled={disabled} onClick={props.onClose}>{t("common.goBack")}</Button>
       </div>
     </section>}

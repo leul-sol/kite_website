@@ -37,23 +37,14 @@ export function FooterKite() {
     <div ref={artwork} className={styles.footerKite} aria-hidden="true">
       <div className={styles.footerKiteFallback}>
         <svg focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path d="M0 99 C 22 86 69 27 100 0" fill="none" stroke="var(--brand-teal-light)" strokeOpacity=".65" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <path d="M0 99 C 22 86 69 27 100 0" fill="none" stroke="var(--brand-teal)" strokeOpacity=".65" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         </svg>
         <svg focusable="false" viewBox="0 0 210 322">
-          <defs>
-            <linearGradient id="kite-sail-light" x2=".8" y2="1">
-              <stop stopColor="var(--brand-teal-light)" />
-              <stop offset="1" stopColor="var(--brand-teal)" />
-            </linearGradient>
-            <linearGradient id="kite-sail-deep" x2="0" y2="1">
-              <stop stopColor="var(--brand-teal)" />
-              <stop offset="1" stopColor="var(--brand-teal-dark)" />
-            </linearGradient>
-          </defs>
-          <path d="M106 207 C 118 233 62 235 73 257 S 49 282 36 312" fill="none" stroke="var(--brand-teal-light)" strokeWidth="5" />
-          <path d="M120 8 Q 157 48 205 75 Q 140 132 106 207 Q 69 120 5 81 Q 79 45 120 8 Z" fill="url(#kite-sail-deep)" stroke="var(--brand-teal-dark)" strokeWidth="1.5" />
-          <path d="M120 8 Q 157 48 205 75 Q 149 86 111 78 Z M111 78 Q 48 89 5 81 Q 69 120 106 207 Z" fill="url(#kite-sail-light)" />
-          <path d="M120 8 Q 108 98 106 207 M5 81 Q 89 68 205 75" fill="none" stroke="var(--brand-teal-dark)" strokeWidth="1.8" />
+          <g fill="none" stroke="var(--brand-teal)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M106 207 C 118 233 62 235 73 257 S 49 282 36 312" />
+            <path d="M120 8 Q 157 48 205 75 Q 140 132 106 207 Q 69 120 5 81 Q 79 45 120 8 Z" />
+            <path d="M120 8 Q 108 98 106 207 M5 81 Q 89 68 205 75" />
+          </g>
         </svg>
       </div>
       <canvas ref={canvas} />

@@ -17,8 +17,9 @@ import { useT } from "@/i18n/I18nProvider";
 const TONE = { free: "bg-success/10 text-success", off: "bg-destructive/10 text-destructive", busy: "bg-warning/10 text-warning" };
 
 /** Pick who works a booking. Shows who is away or busy before saving, and asks before saving a clash. */
-export default function AssignStaffDialog({ bookingId, start, end, title, onClose, onSaved }: {
+export default function AssignStaffDialog({ bookingId, start, end, title, onClose, onSaved, source = api }: {
   bookingId: string; start: string; end: string; title?: string; onClose: () => void; onSaved?: () => void;
+  source?: Pick<typeof api, "getStaffSchedule" | "assignStaff">;
 }) {
   const [schedule, setSchedule] = useState<StaffSchedule>();
   const [selected, setSelected] = useState<string[]>([]);
@@ -29,18 +30,18 @@ export default function AssignStaffDialog({ bookingId, start, end, title, onClos
 
   useEffect(() => {
     let active = true;
-    api.getStaffSchedule(start, end).then(data => {
+    source.getStaffSchedule(start, end).then(data => {
       if (!active) return;
       setSchedule(data);
       setSelected(data.bookings.find(b => b.id === bookingId)?.staff ?? []);
     }).catch(cause => { if (active) setError(err(cause, "common.tryAgain")); });
     return () => { active = false; };
-  }, [bookingId, start, end]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [bookingId, start, end, source]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function save(acknowledge: boolean) {
     setBusy(true); setError("");
     try {
-      const result = await api.assignStaff(bookingId, selected, acknowledge);
+      const result = await source.assignStaff(bookingId, selected, acknowledge);
       if (!result.saved) { setConflicts(result.conflicts); return; }
       toast.success(selected.length ? t("asg.assigned", { ref: bookingId.slice(0, 8) }) : t("asg.removed"));
       onSaved?.(); onClose();
@@ -70,7 +71,7 @@ export default function AssignStaffDialog({ bookingId, start, end, title, onClos
           const state = availability(member, schedule!, bookingId, start, end, locale), on = selected.includes(member.id);
           return <li key={member.id}>
             <label className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 transition hover:bg-accent", on && "border-primary bg-primary/5")}>
-              <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={on} disabled={busy} onChange={() => toggle(member.id)} />
+              <input type="checkbox" data-staff-member={member.id} className="size-4 accent-[var(--primary)]" checked={on} disabled={busy} onChange={() => toggle(member.id)} />
               <StaffAvatar member={member} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{member.name}</span>
@@ -89,7 +90,7 @@ export default function AssignStaffDialog({ bookingId, start, end, title, onClos
         <Button variant="outline" disabled={busy} onClick={onClose}>{t("common.cancel")}</Button>
         {conflicts.length > 0
           ? <Button disabled={busy} onClick={() => void save(true)}>{busy ? t("common.saving") : t("asg.anyway")}</Button>
-          : <Button disabled={busy || !schedule} onClick={() => void save(false)}>{busy ? t("common.saving") : t("asg.save")}</Button>}
+          : <Button data-staff-save disabled={busy || !schedule} onClick={() => void save(false)}>{busy ? t("common.saving") : t("asg.save")}</Button>}
       </DialogFooter>
     </DialogContent>
   </Dialog>;

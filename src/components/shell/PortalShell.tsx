@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
+import { PortalLink as Link } from "./PortalLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { ChevronRight, Menu, MessageSquare, Moon, Sun } from "lucide-react";
+import { Bell, ChevronRight, Languages, Menu, MessageSquare, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -12,7 +12,7 @@ import { KiteBrand, SidebarBody } from "./AppSidebar";
 import { NAV, groupLabel, navItemFor, navLabel } from "./nav";
 import { useT } from "@/i18n/I18nProvider";
 import { LanguageSwitch } from "@/i18n/LanguageSwitch";
-import { useProviderShell } from "./useProviderShell";
+import { useProviderShell, type ShellProfile } from "./useProviderShell";
 import { NotificationsBell } from "./NotificationsBell";
 
 export function ThemeToggle() {
@@ -34,13 +34,16 @@ export function ThemeToggle() {
 const COLLAPSED_KEY = "kite-sidebar-collapsed";
 
 /** Remembers, per browser, whether the desktop sidebar is collapsed to icons. */
-function useCollapsed() {
+function useCollapsed(preview: boolean) {
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
+    if (preview) return;
     try { setCollapsed(localStorage.getItem(COLLAPSED_KEY) === "1"); } catch { /* storage blocked */ }
-  }, []);
+  }, [preview]);
   const toggle = () => setCollapsed(value => {
-    try { localStorage.setItem(COLLAPSED_KEY, value ? "0" : "1"); } catch { /* storage blocked */ }
+    if (!preview) {
+      try { localStorage.setItem(COLLAPSED_KEY, value ? "0" : "1"); } catch { /* storage blocked */ }
+    }
     return !value;
   });
   return [collapsed, toggle] as const;
@@ -53,22 +56,28 @@ function useCollapsed() {
  */
 export default function PortalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { profile, unread } = useProviderShell();
+  const account = useProviderShell();
+  return <PortalFrame pathname={pathname} {...account}>{children}</PortalFrame>;
+}
+
+export function PortalFrame({ children, pathname, profile, unread, preview = false }: {
+  children: React.ReactNode; pathname: string; profile: ShellProfile; unread: number; preview?: boolean;
+}) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
-  const [collapsed, toggle] = useCollapsed();
+  const [collapsed, toggle] = useCollapsed(preview);
   const current = navItemFor(pathname);
   const group = current && NAV.find(g => g.items.includes(current));
 
   return <div className="min-h-screen bg-sidebar">
     <aside className={cn("fixed inset-y-0 left-0 z-30 hidden px-3 py-4 transition-[width] duration-200 lg:block",
       collapsed ? "w-[76px]" : "w-64")}>
-      <SidebarBody profile={profile} unread={unread} collapsed={collapsed} onToggle={toggle} />
+      <SidebarBody profile={profile} unread={unread} collapsed={collapsed} onToggle={toggle} previewPath={preview ? pathname : undefined} />
     </aside>
 
     <div className={cn("transition-[padding] duration-200 lg:py-3 lg:pr-3", collapsed ? "lg:pl-[76px]" : "lg:pl-64")}>
       {/* On desktop the panel scrolls on its own, so its rounded edges and top bar stay put. */}
-      <div className="flex min-h-screen flex-col bg-background lg:h-[calc(100vh-1.5rem)] lg:min-h-0 lg:overflow-y-auto lg:no-scrollbar lg:rounded-2xl lg:border lg:shadow-sm">
+      <div data-preview-panel={preview || undefined} className="flex min-h-screen flex-col bg-background lg:h-[calc(100vh-1.5rem)] lg:min-h-0 lg:overflow-y-auto lg:no-scrollbar lg:rounded-2xl lg:border lg:shadow-sm">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-6 lg:h-16">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -76,7 +85,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
             </SheetTrigger>
             <SheetContent side="left" className="w-72 bg-sidebar px-3 py-4">
               <SheetTitle className="sr-only">{t("common.menu")}</SheetTitle>
-              <SidebarBody profile={profile} unread={unread} onNavigate={() => setOpen(false)} />
+              <SidebarBody profile={profile} unread={unread} onNavigate={() => setOpen(false)} previewPath={preview ? pathname : undefined} />
             </SheetContent>
           </Sheet>
           <KiteBrand className="lg:hidden" />
@@ -97,9 +106,15 @@ export default function PortalShell({ children }: { children: React.ReactNode })
               </TooltipTrigger>
               <TooltipContent>{t("shell.messages")}</TooltipContent>
             </Tooltip>
-            <NotificationsBell />
-            <LanguageSwitch compact />
-            <ThemeToggle />
+            {preview ? <>
+              <Button variant="ghost" size="icon" disabled><Bell className="size-4" /></Button>
+              <Button variant="ghost" size="icon" disabled><Languages className="size-4" /></Button>
+              <Button variant="ghost" size="icon" disabled aria-label={t("common.darkTheme")}><Moon className="size-4" /></Button>
+            </> : <>
+              <NotificationsBell />
+              <LanguageSwitch compact />
+              <ThemeToggle />
+            </>}
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>

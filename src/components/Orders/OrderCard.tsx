@@ -53,17 +53,17 @@ export default function OrderCard({ order, busy, onAction, onReview, staff, onAs
         ? <div className="flex -space-x-1.5" aria-label={t("ord.staffList", { names: staff.map(m => m.name).join(", ") })}>{staff.slice(0, 4).map(m => <StaffAvatar key={m.id} member={m} className="size-6 border-2 border-card text-[9px]" />)}
             {staff.length > 4 && <span className="grid size-6 place-items-center rounded-full border-2 border-card bg-muted text-[9px]">+{staff.length - 4}</span>}</div>
         : <span className="text-xs text-muted-foreground">{t("ord.noStaff")}</span>}
-      <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={busy} onClick={() => onAssign(order)}>
+      <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" data-order-action="assign" disabled={busy} onClick={() => onAssign(order)}>
         <UserPlus className="size-3.5" />{staff && staff.length ? t("ord.changeStaff") : t("ord.assignStaff")}</Button>
     </div>}
-    {onHandover && HANDOVER_STATUSES.includes(order.status) && <Button type="button" size="sm" variant="ghost" className="h-7 w-full justify-start px-2 text-xs text-muted-foreground"
+    {onHandover && HANDOVER_STATUSES.includes(order.status) && <Button type="button" size="sm" variant="ghost" data-order-action="handover" className="h-7 w-full justify-start px-2 text-xs text-muted-foreground"
       onClick={() => onHandover(order)}><ClipboardCheck className="size-3.5" />{t("ho.title")}</Button>}
     <div className="flex items-center justify-between border-t pt-3">
       <span className="text-xs text-muted-foreground">{t("ord.total")}</span>
       <strong className="tabular-nums">{locale === "en" || order.totalMinor === undefined ? order.total : money(order.totalMinor, order.currency)}</strong>
     </div>
     {(actions.length > 0 || isChangeRequest(order.status)) && <div className="flex flex-wrap gap-2">
-      {actions.map(action => <Button type="button" key={action.target} size="sm"
+      {actions.map(action => <Button type="button" key={action.target} size="sm" data-order-action={action.target}
         variant={action.target === "CANCELLED" || action.target === "REJECTED" ? "outline" : "default"}
         className="flex-1" disabled={busy} onClick={() => onAction(order, action.target)}>{t(`ord.act.${action.target}`)}</Button>)}
       {isChangeRequest(order.status) && <Button type="button" size="sm" variant="secondary" className="flex-1" disabled={busy}

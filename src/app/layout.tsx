@@ -13,7 +13,7 @@ const ethiopic = Noto_Sans_Ethiopic({ subsets: ["ethiopic"], weight: ["400", "50
 export const metadata: Metadata = {
   title: "Kite for Providers",
   description: "Manage your event rental and services business on Kite.",
-  icons: { icon: "/kite-mark.png" },
+  icons: { icon: "/kite-embossed-mark.png" },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

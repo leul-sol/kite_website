@@ -1,0 +1,30 @@
+:global(body):has(.preview) :global(nextjs-portal) { display: none; }
+
+.cursor {
+  position: fixed;
+  z-index: 100;
+  top: -4px;
+  left: -4px;
+  pointer-events: none;
+  transition: transform 560ms cubic-bezier(0.28, 0.6, 0.22, 1), opacity 180ms ease;
+}
+
+.cursor::after {
+  position: absolute;
+  inset: -6px 6px 6px -6px;
+  border: 2px solid #428d9b;
+  border-radius: 50%;
+  content: "";
+  opacity: 0;
+  transform: scale(0.55);
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+
+.cursor[data-click="true"]::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor { display: none; }
+}
