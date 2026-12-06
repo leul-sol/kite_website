@@ -116,19 +116,25 @@ export function LandingStage({ label, itemLabels, previousLabel, nextLabel }: {
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (window.scrollY > 0 && !canvas.hasAttribute("data-hero-scrolled")) {
+        canvas.dataset.heroScrolled = "";
+      }
       const { top } = sequence.getBoundingClientRect();
       const showcaseHeight = showcase.offsetHeight;
+      const stageHeight = stage.clientHeight;
       const bottom = top + showcaseHeight;
       showcase.style.setProperty("--showcase-height", `${showcaseHeight}px`);
       const distance = Math.max(1, top + window.scrollY);
       const progress = scrollProgress(1 - top / distance);
+      const waveTravel = Math.min(Math.max(0, window.scrollY), distance + Math.max(0, showcaseHeight - stageHeight));
+      sequence.style.setProperty("--wave-spread", String(Math.sin(progress * Math.PI / 2)));
+      sequence.style.setProperty("--wave-follow", `${waveTravel * 0.7}px`);
       const expansion = motion.matches ? Number(progress === 1) : easeProgress(progress);
       const cameraOnly = motion.matches ? expansion : easeProgress(scrollProgress((progress - 0.72) / 0.28));
       showcase.style.setProperty("--expansion", String(expansion));
       showcase.style.setProperty("--camera-only", String(cameraOnly));
       const whiteScene = cameraOnly === 1;
       stage.toggleAttribute("data-white-scene", whiteScene);
-      const stageHeight = stage.clientHeight;
       const controlsInView = whiteScene && top <= -Math.min(24, stageHeight * 0.04) && bottom >= stageHeight;
       stage.toggleAttribute("data-items-visible", controlsInView);
 

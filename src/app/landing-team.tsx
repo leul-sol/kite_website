@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarDays, CalendarOff, Check, ClipboardCheck, IdCard, LockKeyhole, Mail, UserPlus } from "lucide-react";
 import type { getT } from "@/i18n/server";
+import { LandingTeamCards } from "./landing-team-cards";
 import styles from "./landing-team.module.css";
 
 const crew = ["AM", "NT", "SE"];
@@ -11,14 +12,14 @@ export function LandingTeam({ t }: { t: Awaited<ReturnType<typeof getT>>["t"] })
       <h2 id="team-and-scheduling-title">{t("landing.team.title")}</h2>
       <p className={styles.intro}>{t("landing.team.intro")}</p>
 
-      <div className={styles.cards}>
+      <LandingTeamCards>
         <article className={styles.card}>
           <div className={styles.visual} aria-hidden="true">
             <div className={styles.schedule}>
               <span className={styles.previewLabel}><CalendarDays size={14} />{t("stf.thisWeek")}</span>
               <div className={styles.week}>
-                {[34, 52, 40, 69, 56, 87, 64].map(height => (
-                  <span key={height} style={{ height: `${height}%` }} />
+                {[34, 52, 40, 69, 56, 87, 64].map((height, index) => (
+                  <span key={height} style={{ height: `${height}%`, animationDelay: `calc(var(--card-delay, 0ms) + ${160 + index * 48}ms)` }} />
                 ))}
               </div>
             </div>
@@ -80,7 +81,7 @@ export function LandingTeam({ t }: { t: Awaited<ReturnType<typeof getT>>["t"] })
             </div>
           </div>
         </article>
-      </div>
+      </LandingTeamCards>
 
       <div className={styles.highlightRows}>
         <ul className={styles.highlights}>

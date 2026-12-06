@@ -70,7 +70,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
   if (googleSignup) return <div className="space-y-6">
     <div className="space-y-1.5">
-      <h2 className="text-2xl font-semibold tracking-tight">{googleSignup.name ? t("auth.almostThereName", { name: googleSignup.name.split(" ")[0] }) : t("auth.almostThere")}</h2>
+      <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{googleSignup.name ? t("auth.almostThereName", { name: googleSignup.name.split(" ")[0] }) : t("auth.almostThere")}</h1>
       <p className="text-sm text-muted-foreground">{t("auth.googlePhone", { email: googleSignup.email })}</p>
     </div>
     <PhoneVerify checkTaken disabled={busy} onVerified={setVerifiedPhone} onError={setError} />
@@ -87,7 +87,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
   return <div className="space-y-6">
     <div className="space-y-1.5">
-      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+      <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{title}</h1>
       <p className="text-sm text-muted-foreground">{subtitle}</p>
     </div>
     {(mode === "login" || mode === "signup") && <GoogleButton onCredential={onGoogle} />}
