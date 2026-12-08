@@ -32,8 +32,9 @@ async function handle(req: NextRequest, context: { params: Promise<{ path: strin
   // auth/team/** is the provider managing team sign-ins (a normal signed-in call).
   // auth/team-invite/** is public: the invited person opening or accepting their link.
   const teamManagement = /^auth\/team(\/|$)/.test(route);
+  const fayda = /^auth\/fayda\/(status|start|confirm)$/.test(route);
   const invitation = /^auth\/team-invite\/(accept|[0-9a-f]{64})$/.test(route);
-  const authAction = route.startsWith("auth/") && !teamManagement && !invitation ? route.slice(5) : null;
+  const authAction = route.startsWith("auth/") && !teamManagement && !invitation && !fayda ? route.slice(5) : null;
   if (!/^(auth|catalog|bookings|wallet|providers|messages|notifications)(\/|$)/.test(route) || adminOnly.some(([method, pattern]) => (!method || method === req.method) && pattern.test(route)) || path.some(p => !/^[a-zA-Z0-9_-]+$/.test(p))) {
     return NextResponse.json({ error: "Unknown endpoint" }, { status: 404 });
   }
@@ -41,6 +42,7 @@ async function handle(req: NextRequest, context: { params: Promise<{ path: strin
     return NextResponse.json({ error: "Unknown authentication action" }, { status: 404 });
   }
   if (authAction && req.method !== (authAction === "google/config" ? "GET" : "POST")) return new NextResponse(null, { status: 405 });
+  if (fayda && req.method !== (route.endsWith("/status") ? "GET" : "POST")) return new NextResponse(null, { status: 405 });
   const fingerprint = req.cookies.get(names.fingerprint)?.value ?? crypto.randomUUID();
   const headers = new Headers({ "X-Session-Fingerprint": fingerprint, "X-Device-Platform": "web", "X-Device-Model": "Kite provider portal" });
   // Text the server writes (notifications) comes back in the portal's language.

@@ -14,6 +14,7 @@ import { useT } from "@/i18n/I18nProvider";
 import { LanguageSwitch } from "@/i18n/LanguageSwitch";
 import { useProviderShell, type ShellProfile } from "./useProviderShell";
 import { NotificationsBell } from "./NotificationsBell";
+import { api, type FaydaStatus } from "@/services/api";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -57,7 +58,30 @@ function useCollapsed(preview: boolean) {
 export default function PortalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const account = useProviderShell();
-  return <PortalFrame pathname={pathname} {...account}>{children}</PortalFrame>;
+  const [fayda, setFayda] = useState<FaydaStatus>();
+  const critical = ["/dashboard", "/listings", "/setups", "/orders", "/wallet", "/team", "/staff", "/storefront",
+    "/verification", "/inventory", "/policies", "/disputes", "/analytics"]
+    .some(path => pathname === path || pathname.startsWith(`${path}/`));
+  useEffect(() => {
+    let active = true;
+    api.getFaydaStatus().then(value => { if (active) setFayda(value); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [pathname]);
+  const needsVerification = fayda?.required && !fayda.verified;
+  return (
+    <PortalFrame pathname={pathname} {...account}>
+      {needsVerification && pathname !== "/verify-identity" && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+          <div>
+            <p className="text-sm font-semibold">Verify your identity with Fayda</p>
+            <p className="text-sm text-muted-foreground">Required to set up your business, manage your team, and use listings, orders, and the wallet.</p>
+          </div>
+          <Button variant="outline" asChild><Link href="/verify-identity">Verify identity</Link></Button>
+        </div>
+      )}
+      {!(needsVerification && critical) && children}
+    </PortalFrame>
+  );
 }
 
 export function PortalFrame({ children, pathname, profile, unread, preview = false }: {

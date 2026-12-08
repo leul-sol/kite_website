@@ -10,7 +10,7 @@ let refreshInFlight: Promise<Response> | undefined;
 export async function backendFetch(path: string, options?: RequestInit): Promise<Response> {
   const send = () => fetch(`${API_BASE_URL}${path.replace(/^\/api\/v1/, "")}`, { ...options, cache: "no-store" });
   let response = await send();
-  if (response.status === 401 && !path.includes("/auth/")) {
+  if (response.status === 401 && (!path.includes("/auth/") || path.startsWith("/api/v1/auth/fayda/"))) {
     const renew = async () => {
       // A different request or tab may have renewed the cookies while we waited.
       const retry = await send();
@@ -64,7 +64,11 @@ export type Listing = {
 };
 
 export type PolicyState={version:number;rules:Record<string,number|boolean|string>|null};
+export type FaydaStatus = { enabled: boolean; required: boolean; verified: boolean };
 export const api = {
+  getFaydaStatus: () => request<FaydaStatus>("/api/v1/auth/fayda/status"),
+  startFayda: () => request<{ authorizationUrl: string }>("/api/v1/auth/fayda/start", { method: "POST", body: "{}" }),
+  confirmFayda: (code: string) => request<FaydaStatus>("/api/v1/auth/fayda/confirm", { method: "POST", body: JSON.stringify({ code }) }),
   getPolicyCapabilities:()=>request<{platformControl:boolean;providerControl:boolean}>("/api/v1/bookings/policies/capabilities"),
   getPlatformPolicy:()=>request<PolicyState>("/api/v1/bookings/policies/platform"),
   getOwnPolicy:()=>request<{platform:PolicyState;provider:PolicyState;effective:{hash:string;terms:Record<string,unknown>}}>("/api/v1/bookings/policies/provider"),
