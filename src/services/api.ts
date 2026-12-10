@@ -97,7 +97,7 @@ export const api = {
     return request<KycDocument>("/api/v1/providers/me/kyc/documents", { method: "POST", body });
   },
   deleteKycDocument: (id: string) => request(`/api/v1/providers/me/kyc/documents/${id}`, { method: "DELETE" }),
-  submitKyc: (documentIds: string[], key: string) => request<KycSubmission>("/api/v1/providers/me/kyc/submissions", { method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify({ documentIds }) }),
+  submitKyc: (documentIds: string[], businessDetails: KycBusinessDetails, key: string) => request<KycSubmission>("/api/v1/providers/me/kyc/submissions", { method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify({ documentIds, businessDetails }) }),
   withdrawKyc: (id: string, reason: string) => request(`/api/v1/providers/me/kyc/submissions/${id}/withdraw`, { method: "POST", body: JSON.stringify({ reason }) }),
   getPublicProvider: (providerId: string) => request<ProviderProfile>(`/api/v1/providers/${encodeURIComponent(providerId)}`),
   async getListings(): Promise<Listing[]> {
@@ -328,7 +328,12 @@ export type Dispute={id:string;booking_id:string;status:string;reason:string;res
 
 export type KycDocument = { id: string; type: string; contentType: string; sizeBytes: number; sha256: string; createdAt: string; submitted: boolean };
 export type KycSummary = { verificationStatus: string; currentSubmissionId: string | null; submissionStatus: string | null; requiredDocumentTypes: string[]; uploadsAvailable: boolean; maxFileBytes: number; maxDocumentsPerSubmission: number; maxStoredDocuments: number };
-export type KycSubmission = { id: string; providerId: string; status: string; businessName: string; location: string; bio: string; createdAt: string; reviewedBy: string | null; reviewedAt: string | null; reviewReason: string | null; documents: KycDocument[] };
+export type KycBusinessDetails = {
+  legalName: string; registrationNumber: string; licenseNumber: string; issuingOffice: string;
+  registeredAddress: string; businessActivity: string;
+  applicantRole: "SOLE_PROPRIETOR" | "COMPANY_SIGNATORY" | "DELEGATED_REPRESENTATIVE";
+};
+export type KycSubmission = { id: string; providerId: string; status: string; businessName: string; location: string; bio: string; createdAt: string; reviewedBy: string | null; reviewedAt: string | null; reviewReason: string | null; documents: KycDocument[]; businessDetails: KycBusinessDetails | null };
 export type ProviderProfile = { providerId: string; businessName: string; location: string; verificationStatus: string; bio: string };
 
 export type Offering = "RENTALS" | "SERVICES" | "PACKAGES";

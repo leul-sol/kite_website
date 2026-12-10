@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { CalendarCheck, CircleHelp, ClipboardCheck, Play, Search, ShoppingBag, Smartphone, Store } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Armchair, AudioLines, CalendarCheck, Camera, CircleHelp, ClipboardCheck, Flower2, LampCeiling, Layers, Pause, Play, Search, ShoppingBag, Smartphone, Store, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,6 +30,28 @@ const eventPhotos = [
   { key: "seating", image: "/kite-event-seating.webp" },
   { key: "tableware", image: "/kite-rental-table.webp" },
   { key: "linens", image: "/kite-chapter-bookings.webp" },
+] as const;
+
+const weaveFlakes = [
+  { left: 3, top: 9, speed: 1.9 }, { left: 8, top: 34, speed: 2.4 },
+  { left: 12, top: 18, speed: 2.3 }, { left: 18, top: 48, speed: 2 },
+  { left: 5, top: 66, speed: 2.2 }, { left: 14, top: 75, speed: 1.8 },
+  { left: 24, top: 5, speed: 2.1 }, { left: 32, top: 24, speed: 2.4 },
+  { left: 45, top: 13, speed: 1.9 }, { left: 55, top: 42, speed: 2.2 },
+  { left: 65, top: 8, speed: 2.3 }, { left: 75, top: 30, speed: 2 },
+  { left: 82, top: 49, speed: 2.4 }, { left: 88, top: 21, speed: 2.1 },
+  { left: 93, top: 62, speed: 1.8 }, { left: 96, top: 37, speed: 2.2 },
+  { left: 85, top: 73, speed: 1.9 }, { left: 98, top: 11, speed: 2.3 },
+];
+
+const rentalMarks = [
+  { key: "decor", label: "landing.eventPhotos.caption.ceremony", icon: Flower2 },
+  { key: "seating", label: "landing.eventPhotos.caption.seating", icon: Armchair },
+  { key: "tableware", label: "landing.eventPhotos.caption.tableware", icon: Utensils },
+  { key: "linens", label: "landing.eventPhotos.caption.linens", icon: Layers },
+  { key: "lighting", label: "landing.eventPhotos.caption.lighting", icon: LampCeiling },
+  { key: "camera", label: "landing.chapter.events.camera", icon: Camera },
+  { key: "sound", label: "landing.marquee.sound", icon: AudioLines },
 ] as const;
 
 function getGooglePlayUrl(value: string | undefined) {
@@ -103,6 +126,15 @@ export default async function LandingPage() {
           </div>
 
           <div className={styles.eventSequence}>
+            <div className={styles.weaveFlakes} aria-hidden="true">
+              {weaveFlakes.map(({ left, top, speed }) => (
+                <span key={left} style={{
+                  "--flake-left": `${left}%`,
+                  "--flake-top": `${top}svh`,
+                  "--flake-speed": speed,
+                } as CSSProperties} />
+              ))}
+            </div>
             <section id="landing-chapters" className={styles.showcase} aria-labelledby="landing-chapters-title" data-scroll-stop>
               <LandingStage
                 label={t("landing.chapter.events.showcase")}
@@ -141,6 +173,28 @@ export default async function LandingPage() {
             </section>
           </div>
 
+          <section className={styles.rentalMarquee} aria-labelledby="rental-marquee-title">
+            <h2 id="rental-marquee-title">{t("landing.marquee.title")}</h2>
+            <input type="checkbox" id="pause-rental-marquee" className={styles.marqueePause} aria-label={t("landing.marquee.pause")} />
+            <label htmlFor="pause-rental-marquee" className={styles.marqueeControl} title={t("landing.marquee.pause")}>
+              <Pause size={15} aria-hidden="true" />
+              <Play size={15} aria-hidden="true" />
+            </label>
+            <div className={styles.marqueeViewport}>
+              <div className={styles.marqueeTrack}>
+                {[false, true].map(duplicate => (
+                  <ul key={Number(duplicate)} className={styles.marqueeGroup} role="list" aria-hidden={duplicate || undefined}>
+                    {rentalMarks.map(({ key, label, icon: Icon }) => (
+                      <li key={key} className={styles.marqueeItem} data-rental={key}>
+                        <Icon size={25} strokeWidth={1.85} aria-hidden="true" />
+                        <span>{t(label)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          </section>
           <LandingBusiness t={t} />
           <LandingTeam t={t} />
 

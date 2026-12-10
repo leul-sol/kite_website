@@ -4,7 +4,7 @@
   align-items: start;
   gap: clamp(1.5rem, 3vw, 3rem);
   width: min(88rem, calc(100% - clamp(2rem, 5vw, 6rem)));
-  margin-block: clamp(2.25rem, 6vw, 6rem) clamp(2.25rem, 6vw, 5rem);
+  margin-block: clamp(0.75rem, 2.3vw, 2.5rem) clamp(2.25rem, 6vw, 5rem);
   margin-inline: auto;
   scroll-margin-block-start: 1.5rem;
 }

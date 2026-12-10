@@ -2,7 +2,7 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Check, Download, FileText, History, RefreshCw, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { api, backendFetch, KycDocument, KycSubmission, KycSummary } from "@/services/api";
+import { api, backendFetch, KycBusinessDetails, KycDocument, KycSubmission, KycSummary } from "@/services/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,8 +10,20 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { Field, FormError, controlClass } from "@/components/shell/fields";
 import { cn } from "@/lib/utils";
 
-const types = ["IDENTITY", "BUSINESS_REGISTRATION", "TAX_CERTIFICATE", "ADDRESS_PROOF", "OTHER"];
-const label = (value: string) => value.replaceAll("_", " ").toLowerCase();
+const documentLabels: Record<string, string> = {
+  BUSINESS_REGISTRATION: "Commercial registration",
+  TRADE_LICENSE: "Trade license",
+  REPRESENTATIVE_AUTHORIZATION: "Representative authorization",
+};
+const label = (value: string) => documentLabels[value] ?? value.replaceAll("_", " ").toLowerCase();
+const businessFields = [
+  ["legalName", "Legal name on the registration", 255],
+  ["registrationNumber", "Commercial registration number", 100],
+  ["licenseNumber", "Trade license number", 100],
+  ["issuingOffice", "Issuing office", 150],
+  ["registeredAddress", "Registered address", 255],
+  ["businessActivity", "Activity you offer on Kite", 255],
+] as const;
 const TONE: Record<string, string> = { VERIFIED: "bg-success/10 text-success", APPROVED: "bg-success/10 text-success",
   SUBMITTED: "bg-warning/10 text-warning", PENDING: "bg-warning/10 text-warning", REJECTED: "bg-destructive/10 text-destructive" };
 
@@ -20,6 +32,10 @@ export default function VerificationPage() {
   const [documents, setDocuments] = useState<KycDocument[]>([]);
   const [submissions, setSubmissions] = useState<KycSubmission[]>([]);
   const [profile, setProfile] = useState({ businessName: "", location: "", bio: "" });
+  const [business, setBusiness] = useState<KycBusinessDetails>({
+    legalName: "", registrationNumber: "", licenseNumber: "", issuingOffice: "",
+    registeredAddress: "", businessActivity: "", applicantRole: "SOLE_PROPRIETOR",
+  });
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -27,9 +43,11 @@ export default function VerificationPage() {
   const [reason, setReason] = useState("");
   const attempt = useRef<{ selection: string; key: string } | null>(null);
   const load = useCallback(async (refreshProfile = false) => {
-    const [state, docs, cases, business] = await Promise.all([api.getKycSummary(), api.getKycDocuments(), api.getKycSubmissions(), api.getProviderProfile()]);
+    // The first profile request creates the business record used by the KYC summary.
+    const business = refreshProfile ? await api.getProviderProfile() : undefined;
+    const [state, docs, cases] = await Promise.all([api.getKycSummary(), api.getKycDocuments(), api.getKycSubmissions()]);
     setSummary(state); setDocuments(docs); setSubmissions(cases);
-    if (refreshProfile) setProfile({ businessName: business.businessName ?? "", location: business.location ?? "", bio: business.bio ?? "" });
+    if (business) setProfile({ businessName: business.businessName ?? "", location: business.location ?? "", bio: business.bio ?? "" });
     setSelected(ids => ids.filter(id => docs.some(d => d.id === id)));
   }, []);
   useEffect(() => { load(true).catch(e => setError(e.message)).finally(() => setLoading(false)); }, [load]);
@@ -40,7 +58,10 @@ export default function VerificationPage() {
     finally { setBusy(false); }
   }
   const pending = summary?.submissionStatus === "SUBMITTED";
-  const missingTypes = summary?.requiredDocumentTypes.filter(type => !documents.some(d => selected.includes(d.id) && d.type === type)) ?? [];
+  const legacyPending = pending && submissions.some(item => item.id === summary.currentSubmissionId && !item.businessDetails);
+  const requiredTypes = [...(summary?.requiredDocumentTypes ?? [])];
+  if (business.applicantRole === "DELEGATED_REPRESENTATIVE") requiredTypes.push("REPRESENTATIVE_AUTHORIZATION");
+  const missingTypes = requiredTypes.filter(type => !documents.some(d => selected.includes(d.id) && d.type === type));
   function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -66,10 +87,10 @@ export default function VerificationPage() {
     <Button variant="outline" onClick={() => { setLoading(true); setError(""); load(true).catch(e => setError(e.message)).finally(() => setLoading(false)); }}>Try again</Button></div>;
 
   const verified = summary.verificationStatus === "VERIFIED";
-  const profileDone = !!(profile.businessName && profile.location && profile.bio);
+  const businessDetailsComplete = businessFields.every(([field]) => business[field].trim());
   const steps = [
-    { title: "Business profile", done: profileDone },
-    { title: "Upload documents", done: summary.requiredDocumentTypes.every(type => documents.some(d => d.type === type)) },
+    { title: "Legal business details", done: pending || verified || businessDetailsComplete },
+    { title: "Upload documents", done: pending || verified || requiredTypes.every(type => documents.some(d => d.type === type)) },
     { title: "Submit for review", done: pending || verified },
     { title: "Verified", done: verified },
   ];
@@ -94,20 +115,34 @@ export default function VerificationPage() {
         <div><h2 className="font-semibold">Business profile</h2>
           <p className="text-sm text-muted-foreground">Save edits before submitting. Changing name or location after approval needs a new review. Locked while a submission is pending.</p></div>
         <form onSubmit={e => { e.preventDefault(); void run(() => api.updateProviderProfile(profile), "Business profile saved."); }} className="grid gap-4">
-          <Field label="Business name"><input className={controlClass} required maxLength={255} disabled={pending} value={profile.businessName} onChange={e => setProfile({ ...profile, businessName: e.target.value })} /></Field>
+          <Field label="Storefront name"><input className={controlClass} required maxLength={255} disabled={pending} value={profile.businessName} onChange={e => setProfile({ ...profile, businessName: e.target.value })} /></Field>
           <Field label="Location"><input className={controlClass} required maxLength={255} disabled={pending} value={profile.location} onChange={e => setProfile({ ...profile, location: e.target.value })} /></Field>
           <Field label="About your business"><textarea className={cn(controlClass, "h-auto min-h-28 py-2")} aria-label="About your business" required maxLength={5000} value={profile.bio} onChange={e => setProfile({ ...profile, bio: e.target.value })} /></Field>
           <div className="flex justify-end"><Button>Save business profile</Button></div>
         </form>
+        {!pending && <div className="grid gap-4 border-t pt-4">
+          <h2 className="font-semibold">Legal business details</h2>
+          <p className="text-sm text-muted-foreground">Enter the details from your official records and describe the activity you offer on Kite. Approval requires production Fayda verification and a confirmed match to the business.</p>
+          {businessFields.map(([field, title, maxLength]) => <Field key={field} label={title}>
+            <input className={controlClass} required maxLength={maxLength} value={business[field]} onChange={e => setBusiness({ ...business, [field]: e.target.value })} />
+          </Field>)}
+          <Field label="Your role"><select className={controlClass} value={business.applicantRole}
+              onChange={e => setBusiness({ ...business, applicantRole: e.target.value as KycBusinessDetails["applicantRole"] })}>
+            <option value="SOLE_PROPRIETOR">Sole proprietor</option>
+            <option value="COMPANY_SIGNATORY">Authorized company signatory</option>
+            <option value="DELEGATED_REPRESENTATIVE">Delegated representative</option>
+          </select></Field>
+        </div>}
       </section>
 
       <section className="space-y-4 rounded-xl border bg-card p-5 shadow-xs">
         <div><h2 className="font-semibold">Private documents</h2>
-          <p className="text-sm text-muted-foreground">Required: <span className="capitalize">{summary.requiredDocumentTypes.map(label).join(", ")}</span>. PNG, JPEG or an unencrypted PDF (1–5 pages), up to {Math.floor(summary.maxFileBytes / 1024 / 1024)} MiB each.</p></div>
+          <p className="text-sm text-muted-foreground">Upload an official commercial registration certificate or registry extract and the current trade license with renewal evidence if applicable. Delegated representatives also need proof of authorization.</p>
+          <p className="text-sm text-muted-foreground">PNG, JPEG or an unencrypted PDF (1–5 pages), up to {Math.floor(summary.maxFileBytes / 1024 / 1024)} MiB each.</p></div>
         {!summary.uploadsAvailable ? <p role="status" className="rounded-lg bg-warning/10 p-3 text-sm text-warning">Document uploads are temporarily unavailable. Please contact support.</p> :
           <form onSubmit={upload} className="grid gap-3 rounded-lg border border-dashed p-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Document type"><select className={cn(controlClass, "capitalize")} aria-label="Document type" name="type">{types.map(type => <option key={type} value={type}>{label(type)}</option>)}</select></Field>
+              <Field label="Document type"><select className={controlClass} aria-label="Document type" name="type">{Object.entries(documentLabels).map(([type, text]) => <option key={type} value={type}>{text}</option>)}</select></Field>
               <Field label="Evidence document"><input className={cn(controlClass, "py-1 file:mr-2 file:border-0 file:bg-transparent file:text-sm file:font-medium")} required name="file" type="file" accept="image/png,image/jpeg,application/pdf" /></Field>
             </div>
             <div className="flex items-center justify-between gap-3">
@@ -131,14 +166,18 @@ export default function VerificationPage() {
 
         {!pending && <div className="space-y-3 border-t pt-4">
           <p className="text-sm text-muted-foreground">Select up to {summary.maxDocumentsPerSubmission} documents. {missingTypes.length ? <>Still required: <span className="capitalize">{missingTypes.map(label).join(", ")}</span>.</> : "Required evidence selected."}</p>
-          <Button className="w-full" disabled={!selected.length || !!missingTypes.length || selected.length > summary.maxDocumentsPerSubmission} onClick={() => {
-            const selection = [...selected].sort().join(",");
+          <Button className="w-full" disabled={!businessDetailsComplete || !!missingTypes.length || selected.length > summary.maxDocumentsPerSubmission} onClick={() => {
+            const details = { ...business };
+            for (const [field] of businessFields) details[field] = details[field].trim();
+            const selection = JSON.stringify([[...selected].sort(), details]);
             if (attempt.current?.selection !== selection) attempt.current = { selection, key: crypto.randomUUID() };
-            void run(async () => { await api.submitKyc(selected, attempt.current!.key); attempt.current = null; setSelected([]); }, "Submitted for review.");
+            void run(async () => { await api.submitKyc(selected, details, attempt.current!.key); attempt.current = null; setSelected([]); }, "Submitted for review.");
           }}>Submit selected documents</Button>
         </div>}
         {pending && <form className="space-y-3 border-t pt-4" onSubmit={e => { e.preventDefault(); void run(() => api.withdrawKyc(summary.currentSubmissionId!, reason), "Submission withdrawn."); }}>
-          <p className="rounded-lg bg-warning/10 p-3 text-sm text-warning">Your submission is awaiting review.</p>
+          <p className="rounded-lg bg-warning/10 p-3 text-sm text-warning">{legacyPending
+            ? "Withdraw this application and submit your legal business details and current trade license for review."
+            : "Your submission is awaiting review."}</p>
           <Field label="Reason for withdrawal"><textarea className={cn(controlClass, "h-auto min-h-20 py-2")} required maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} /></Field>
           <div className="flex justify-end"><Button variant="outline">Withdraw submission</Button></div>
         </form>}

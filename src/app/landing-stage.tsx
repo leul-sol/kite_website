@@ -132,7 +132,7 @@ export function LandingStage({ label, itemLabels, previousLabel, nextLabel }: {
       const expansion = motion.matches ? Number(progress === 1) : easeProgress(progress);
       const cameraOnly = motion.matches ? expansion : easeProgress(scrollProgress((progress - 0.72) / 0.28));
       showcase.style.setProperty("--expansion", String(expansion));
-      showcase.style.setProperty("--camera-only", String(cameraOnly));
+      sequence.style.setProperty("--camera-only", String(cameraOnly));
       const whiteScene = cameraOnly === 1;
       stage.toggleAttribute("data-white-scene", whiteScene);
       const controlsInView = whiteScene && top <= -Math.min(24, stageHeight * 0.04) && bottom >= stageHeight;
@@ -150,6 +150,7 @@ export function LandingStage({ label, itemLabels, previousLabel, nextLabel }: {
     const resize = new ResizeObserver(scheduleUpdate);
     resize.observe(document.body);
     resize.observe(showcase);
+    stage.dataset.sceneReady = "";
     update();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
@@ -159,6 +160,7 @@ export function LandingStage({ label, itemLabels, previousLabel, nextLabel }: {
       removeWheelStop();
       cancelAnimationFrame(frame);
       resize.disconnect();
+      delete stage.dataset.sceneReady;
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
       motion.removeEventListener("change", scheduleUpdate);

@@ -1,19 +1,20 @@
-import { ArrowRight, CalendarDays, CalendarOff, Check, ClipboardCheck, IdCard, LockKeyhole, Mail, UserPlus } from "lucide-react";
+import { CalendarDays, CalendarOff, Check, ClipboardCheck, Mail, UserPlus } from "lucide-react";
 import type { getT } from "@/i18n/server";
 import { LandingTeamCards } from "./landing-team-cards";
 import styles from "./landing-team.module.css";
 
 const crew = ["AM", "NT", "SE"];
-const teamHighlights = ["conflicts", "profiles", "access"] as const;
 
 export function LandingTeam({ t }: { t: Awaited<ReturnType<typeof getT>>["t"] }) {
   return (
     <section id="team-and-scheduling" className={styles.section} aria-labelledby="team-and-scheduling-title" data-scroll-stop>
-      <h2 id="team-and-scheduling-title">{t("landing.team.title")}</h2>
-      <p className={styles.intro}>{t("landing.team.intro")}</p>
+      <header className={styles.heading}>
+        <h2 id="team-and-scheduling-title">{t("landing.team.title")}</h2>
+        <p className={styles.intro}>{t("landing.team.intro")}</p>
+      </header>
 
       <LandingTeamCards>
-        <article className={styles.card}>
+        <article className={`${styles.card} ${styles.scheduleCard}`}>
           <div className={styles.visual} aria-hidden="true">
             <div className={styles.schedule}>
               <span className={styles.previewLabel}><CalendarDays size={14} />{t("stf.thisWeek")}</span>
@@ -24,11 +25,17 @@ export function LandingTeam({ t }: { t: Awaited<ReturnType<typeof getT>>["t"] })
               </div>
             </div>
           </div>
-          <h3>{t("landing.team.schedule.title")}</h3>
-          <p>{t("landing.team.schedule.text")}</p>
+          <div className={styles.cardCopy}>
+            <h3>{t("landing.team.schedule.title")}</h3>
+            <p>{t("landing.team.schedule.text")}</p>
+          </div>
         </article>
 
-        <article className={styles.card}>
+        <article className={`${styles.card} ${styles.assignmentCard}`}>
+          <div className={styles.cardCopy}>
+            <h3>{t("landing.team.assign.title")}</h3>
+            <p>{t("landing.team.assign.text")}</p>
+          </div>
           <div className={styles.visual} aria-hidden="true">
             <div className={styles.assignment}>
               <span className={styles.iconTile}><ClipboardCheck size={19} /></span>
@@ -38,11 +45,13 @@ export function LandingTeam({ t }: { t: Awaited<ReturnType<typeof getT>>["t"] })
               </div>
             </div>
           </div>
-          <h3>{t("landing.team.assign.title")}</h3>
-          <p>{t("landing.team.assign.text")}</p>
         </article>
 
-        <article className={styles.card}>
+        <article className={`${styles.card} ${styles.leaveCard}`}>
+          <div className={styles.cardCopy}>
+            <h3>{t("landing.team.leave.title")}</h3>
+            <p>{t("landing.team.leave.text")}</p>
+          </div>
           <div className={styles.visual} aria-hidden="true">
             <div className={styles.leave}>
               <span className={styles.previewLabel}><CalendarOff size={14} />{t("stf.timeOff")}</span>
@@ -51,49 +60,27 @@ export function LandingTeam({ t }: { t: Awaited<ReturnType<typeof getT>>["t"] })
               </div>
             </div>
           </div>
-          <h3>{t("landing.team.leave.title")}</h3>
-          <p>{t("landing.team.leave.text")}</p>
         </article>
 
-        <article className={`${styles.card} ${styles.wide}`}>
-          <div>
-            <h3>{t("landing.team.invite.title")}</h3>
-            <p>{t("landing.team.invite.text")}</p>
-          </div>
-          <div className={styles.visual} aria-hidden="true">
-            <div className={styles.invite}>
-              <span className={styles.iconTile}><UserPlus size={21} /></span>
-              <ArrowRight size={16} />
-              <span className={styles.iconTile}><Mail size={21} /></span>
-            </div>
-          </div>
-        </article>
-
-        <article className={`${styles.card} ${styles.wide}`}>
-          <div>
+        <article className={`${styles.card} ${styles.crewCard}`}>
+          <div className={styles.cardCopy}>
             <h3>{t("landing.team.work.title")}</h3>
             <p>{t("landing.team.work.text")}</p>
           </div>
           <div className={styles.visual} aria-hidden="true">
+            <div className={styles.invite}>
+              <UserPlus size={15} />
+              <span>{t("landing.team.invite.title")}</span>
+              <Mail size={15} />
+            </div>
             <div className={styles.crew}>
               {crew.map(initials => <span key={initials}>{initials}</span>)}
               <span><Check size={17} /></span>
             </div>
           </div>
+          <p className={styles.inviteNote}>{t("landing.team.invite.text")}</p>
         </article>
       </LandingTeamCards>
-
-      <div className={styles.highlightRows}>
-        <ul className={styles.highlights}>
-          {teamHighlights.map(key => (
-            <li key={key}><Check size={14} aria-hidden="true" />{t(`landing.team.highlight.${key}`)}</li>
-          ))}
-        </ul>
-        <ul className={styles.highlights}>
-          <li><IdCard size={14} aria-hidden="true" />{t("landing.team.highlight.identity")}</li>
-          <li><LockKeyhole size={14} aria-hidden="true" />{t("landing.team.highlight.documents")}</li>
-        </ul>
-      </div>
     </section>
   );
 }
