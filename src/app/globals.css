@@ -5,6 +5,8 @@
 
 /* ── Kite design tokens (shared with the mobile app's brand) ────────────── */
 :root {
+  --font-inter: "Inter Variable";
+  --font-ethiopic: "Noto Sans Ethiopic Variable";
   --radius: 0.75rem;
   --background: #ffffff;
   --foreground: #0d2b2b;

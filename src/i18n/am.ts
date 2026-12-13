@@ -530,6 +530,7 @@ export const am: Record<keyof typeof en, string> = {
 
   // Orders
   "ord.description": "አዳዲስ ትዕዛዞችን ያረጋግጡ፣ ኪራዮችን ይጀምሩ እና እቃዎች ሲመለሱ ያጠናቅቁ።",
+  "ord.details": "የትዕዛዙን ዝርዝር ይመልከቱ እና ኪራዩን ያስተዳድሩ።",
   "ord.col.payment": "ክፍያ በመጠበቅ ላይ",
   "ord.col.confirmation": "ማረጋገጫ በመጠበቅ ላይ",
   "ord.col.confirmed": "የተረጋገጡ",

@@ -528,6 +528,7 @@ export const en = {
 
   // Orders
   "ord.description": "Confirm new bookings, start rentals and complete them when items come back.",
+  "ord.details": "Review booking details and manage the rental.",
   "ord.col.payment": "Awaiting payment",
   "ord.col.confirmation": "Awaiting confirmation",
   "ord.col.confirmed": "Confirmed",

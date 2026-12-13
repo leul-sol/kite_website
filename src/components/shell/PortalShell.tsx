@@ -141,7 +141,9 @@ export function PortalFrame({ children, pathname, profile, unread, preview = fal
             </>}
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>
+        <main className={cn("mx-auto w-full flex-1 px-4 py-6 sm:px-6 lg:py-10", preview ? "max-w-6xl lg:px-10" : "lg:px-12")}>
+          {children}
+        </main>
       </div>
     </div>
   </div>;

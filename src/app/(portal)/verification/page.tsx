@@ -1,6 +1,6 @@
 "use client";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { Check, Download, FileText, History, RefreshCw, Trash2, Upload } from "lucide-react";
+import { Check, Clock3, Download, FileText, History, RefreshCw, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { api, backendFetch, KycBusinessDetails, KycDocument, KycSubmission, KycSummary } from "@/services/api";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Field, FormError, controlClass } from "@/components/shell/fields";
+import { useT } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 
 const documentLabels: Record<string, string> = {
@@ -28,6 +29,7 @@ const TONE: Record<string, string> = { VERIFIED: "bg-success/10 text-success", A
   SUBMITTED: "bg-warning/10 text-warning", PENDING: "bg-warning/10 text-warning", REJECTED: "bg-destructive/10 text-destructive" };
 
 export default function VerificationPage() {
+  const { date } = useT();
   const [summary, setSummary] = useState<KycSummary>();
   const [documents, setDocuments] = useState<KycDocument[]>([]);
   const [submissions, setSubmissions] = useState<KycSubmission[]>([]);
@@ -42,6 +44,8 @@ export default function VerificationPage() {
   const [error, setError] = useState("");
   const [reason, setReason] = useState("");
   const attempt = useRef<{ selection: string; key: string } | null>(null);
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const focusReview = useRef(false);
   const load = useCallback(async (refreshProfile = false) => {
     // The first profile request creates the business record used by the KYC summary.
     const business = refreshProfile ? await api.getProviderProfile() : undefined;
@@ -58,7 +62,14 @@ export default function VerificationPage() {
     finally { setBusy(false); }
   }
   const pending = summary?.submissionStatus === "SUBMITTED";
-  const legacyPending = pending && submissions.some(item => item.id === summary.currentSubmissionId && !item.businessDetails);
+  const currentSubmission = pending ? submissions.find(item => item.id === summary.currentSubmissionId) : undefined;
+  const legacyPending = currentSubmission != null && !currentSubmission.businessDetails;
+  useEffect(() => {
+    if (pending && focusReview.current) {
+      focusReview.current = false;
+      reviewHeading.current?.focus();
+    }
+  }, [pending]);
   const requiredTypes = [...(summary?.requiredDocumentTypes ?? [])];
   if (business.applicantRole === "DELEGATED_REPRESENTATIVE") requiredTypes.push("REPRESENTATIVE_AUTHORIZATION");
   const missingTypes = requiredTypes.filter(type => !documents.some(d => selected.includes(d.id) && d.type === type));
@@ -95,22 +106,8 @@ export default function VerificationPage() {
     { title: "Verified", done: verified },
   ];
 
-  return <div className="fade-in space-y-6">
-    <PageHeader title="Business verification" description="Verified businesses get a badge customers trust. Your documents stay private."
-      actions={<Badge variant="outline" className={cn("border-transparent px-3 py-1 text-sm capitalize", TONE[summary.verificationStatus] ?? "bg-muted text-muted-foreground")}>Status: {label(summary.verificationStatus)}</Badge>} />
-
-    <ol className="grid gap-2 rounded-xl border bg-card p-4 shadow-xs sm:grid-cols-4">
-      {steps.map((step, index) => <li key={step.title} className="flex items-center gap-3">
-        <span className={cn("grid size-8 shrink-0 place-items-center rounded-full border text-sm font-semibold", step.done ? "border-primary bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
-          {step.done ? <Check className="size-4" /> : index + 1}
-        </span>
-        <span className={cn("text-sm", step.done ? "font-medium" : "text-muted-foreground")}>{step.title}</span>
-      </li>)}
-    </ol>
-
-    <div aria-live="polite">{error && <FormError>{error}</FormError>}{busy && <p role="status" className="sr-only">Please wait…</p>}</div>
-
-    <fieldset disabled={busy} className="grid gap-6 lg:grid-cols-2 lg:items-start">
+  const editing = (
+    <fieldset disabled={busy} className="grid min-w-0 gap-6 lg:grid-cols-2 lg:items-start">
       <section className="space-y-4 rounded-xl border bg-card p-5 shadow-xs">
         <div><h2 className="font-semibold">Business profile</h2>
           <p className="text-sm text-muted-foreground">Save edits before submitting. Changing name or location after approval needs a new review. Locked while a submission is pending.</p></div>
@@ -171,33 +168,109 @@ export default function VerificationPage() {
             for (const [field] of businessFields) details[field] = details[field].trim();
             const selection = JSON.stringify([[...selected].sort(), details]);
             if (attempt.current?.selection !== selection) attempt.current = { selection, key: crypto.randomUUID() };
-            void run(async () => { await api.submitKyc(selected, details, attempt.current!.key); attempt.current = null; setSelected([]); }, "Submitted for review.");
+            void run(async () => {
+              await api.submitKyc(selected, details, attempt.current!.key);
+              attempt.current = null;
+              focusReview.current = true;
+              setSelected([]);
+            }, "Submitted for review.");
           }}>Submit selected documents</Button>
         </div>}
-        {pending && <form className="space-y-3 border-t pt-4" onSubmit={e => { e.preventDefault(); void run(() => api.withdrawKyc(summary.currentSubmissionId!, reason), "Submission withdrawn."); }}>
-          <p className="rounded-lg bg-warning/10 p-3 text-sm text-warning">{legacyPending
-            ? "Withdraw this application and submit your legal business details and current trade license for review."
-            : "Your submission is awaiting review."}</p>
-          <Field label="Reason for withdrawal"><textarea className={cn(controlClass, "h-auto min-h-20 py-2")} required maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} /></Field>
-          <div className="flex justify-end"><Button variant="outline">Withdraw submission</Button></div>
-        </form>}
-      </section>
-
-      <section className="space-y-3 rounded-xl border bg-card p-5 shadow-xs lg:col-span-2">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-semibold"><History className="size-4" />Submission history</h2>
-          <Button variant="outline" size="sm" onClick={() => void run(async () => {}, "Verification refreshed.")}><RefreshCw className="size-3.5" />Refresh status</Button>
-        </div>
-        {!submissions.length && <p className="text-sm text-muted-foreground">No submissions yet.</p>}
-        <ul className="divide-y">{submissions.map(item => <li key={item.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
-          <div className="space-y-0.5 text-sm">
-            <p className="font-medium">{item.businessName} · {item.location}</p>
-            <p className="text-xs text-muted-foreground">{new Date(item.createdAt).toLocaleString()} · {item.documents.length} document(s) · {item.id.slice(0, 8)}</p>
-            {item.reviewReason && <p className="text-muted-foreground">Review: {item.reviewReason}</p>}
-          </div>
-          <Badge variant="outline" className={cn("border-transparent capitalize", TONE[item.status] ?? "bg-muted text-muted-foreground")}>{label(item.status)}</Badge>
-        </li>)}</ul>
       </section>
     </fieldset>
+  );
+
+  function refreshStatus() {
+    void run(async () => {}, "Verification refreshed.");
+  }
+
+  return <div className="fade-in space-y-6">
+    <PageHeader title="Business verification" description={pending ? undefined : "Verified businesses get a badge customers trust. Your documents stay private."}
+      actions={!pending && <Badge variant="outline" className={cn("border-transparent px-3 py-1 text-sm capitalize", TONE[summary.verificationStatus] ?? "bg-muted text-muted-foreground")}>Status: {label(summary.verificationStatus)}</Badge>} />
+
+    <ol aria-label="Verification progress" className="grid gap-2 rounded-xl border bg-card p-4 shadow-xs sm:grid-cols-4">
+      {steps.map((step, index) => <li key={step.title} className="flex items-center gap-3">
+        <span className={cn("grid size-8 shrink-0 place-items-center rounded-full border text-sm font-semibold", step.done ? "border-primary bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+          {step.done ? <Check className="size-4" aria-label="Completed" /> : index + 1}
+        </span>
+        <span className={cn("text-sm", step.done ? "font-medium" : "text-muted-foreground")}>{step.title}</span>
+      </li>)}
+    </ol>
+
+    <div aria-live="polite" className="empty:hidden">{error && <FormError>{error}</FormError>}{busy && <p role="status" className="sr-only">Please wait…</p>}</div>
+
+    {pending ? <>
+      <section aria-labelledby="review-status" className="overflow-hidden rounded-2xl border bg-card shadow-xs">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b bg-primary/5 p-5 sm:p-7">
+          <div className="flex min-w-0 items-start gap-4">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+              <Clock3 className="size-5" aria-hidden />
+            </span>
+            <div className="min-w-0 space-y-1.5">
+              <h2 id="review-status" ref={reviewHeading} tabIndex={-1} className="scroll-mt-24 text-xl font-semibold tracking-tight sm:text-2xl">Awaiting review</h2>
+              <p className="max-w-prose text-sm text-muted-foreground">{legacyPending
+                ? "To update this older application, withdraw it and submit your legal business details with a current trade license."
+                : "We’ve received your application. You can leave this page and return to check the decision and any feedback in Submission history."}</p>
+            </div>
+          </div>
+          <Button variant="outline" disabled={busy} onClick={refreshStatus}><RefreshCw className={cn("size-4", busy && "animate-spin")} />Refresh status</Button>
+        </div>
+        {currentSubmission && <div className="grid gap-5 p-5 sm:grid-cols-2 sm:p-7">
+          <div className="min-w-0 space-y-3">
+            <h3 className="font-semibold">Application details</h3>
+            <dl className="grid gap-3 text-sm">
+              <div><dt className="text-muted-foreground">Business</dt>
+                <dd className="wrap-break-word font-medium">{currentSubmission.businessDetails?.legalName || currentSubmission.businessName}</dd></div>
+              <div><dt className="text-muted-foreground">Submitted</dt>
+                <dd><time dateTime={currentSubmission.createdAt}>{date(currentSubmission.createdAt, { dateStyle: "medium", timeStyle: "short" })}</time></dd></div>
+              <div><dt className="text-muted-foreground">Reference</dt><dd className="font-mono">{currentSubmission.id.slice(0, 8)}</dd></div>
+            </dl>
+          </div>
+          {currentSubmission.documents.length > 0 && <div className="min-w-0 space-y-3">
+            <h3 className="font-semibold">Submitted documents</h3>
+            <ul className="divide-y rounded-lg border">
+              {currentSubmission.documents.map(doc => <li key={doc.id} className="flex items-center gap-3 p-2.5 text-sm">
+                <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <span className="min-w-0 flex-1">{label(doc.type)}</span>
+                <Button type="button" variant="ghost" size="icon" disabled={busy} aria-label={`Download ${label(doc.type)}`} onClick={() => void download(doc)}><Download className="size-4" /></Button>
+              </li>)}
+            </ul>
+          </div>}
+        </div>}
+      </section>
+      <details className="rounded-xl border bg-card p-4">
+        <summary className="cursor-pointer text-sm font-medium">Manage profile and documents</summary>
+        <div className="mt-4">{editing}</div>
+      </details>
+      {summary.currentSubmissionId && <details className="rounded-xl border bg-card p-4">
+        <summary className="cursor-pointer text-sm font-medium">Withdraw application</summary>
+        <form className="mt-4 space-y-3" onSubmit={e => {
+          e.preventDefault();
+          const id = summary.currentSubmissionId;
+          if (!id) return;
+          void run(async () => { await api.withdrawKyc(id, reason.trim()); setReason(""); }, "Submission withdrawn.");
+        }}>
+          <p className="text-sm text-muted-foreground">Withdrawing stops this review. You can submit a new application after making corrections.</p>
+          <Field label="Reason for withdrawal"><textarea className={cn(controlClass, "h-auto min-h-20 py-2")} required maxLength={2000} disabled={busy} value={reason} onChange={e => setReason(e.target.value)} /></Field>
+          <Button variant="outline" disabled={busy || !reason.trim()}>Withdraw submission</Button>
+        </form>
+      </details>}
+    </> : editing}
+
+    <section className="space-y-3 rounded-xl border bg-card p-5 shadow-xs">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-semibold"><History className="size-4" />Submission history</h2>
+        {!pending && <Button variant="outline" size="sm" disabled={busy} onClick={refreshStatus}><RefreshCw className="size-3.5" />Refresh status</Button>}
+      </div>
+      {!submissions.length && <p className="text-sm text-muted-foreground">No submissions yet.</p>}
+      <ul className="divide-y">{submissions.map(item => <li key={item.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
+        <div className="space-y-0.5 text-sm">
+          <p className="font-medium">{item.businessName} · {item.location}</p>
+          <p className="text-xs text-muted-foreground">{date(item.createdAt, { dateStyle: "medium", timeStyle: "short" })} · {item.documents.length} document(s) · {item.id.slice(0, 8)}</p>
+          {item.reviewReason && <p className="text-muted-foreground">Review: {item.reviewReason}</p>}
+        </div>
+        <Badge variant="outline" className={cn("border-transparent capitalize", TONE[item.status] ?? "bg-muted text-muted-foreground")}>{label(item.status)}</Badge>
+      </li>)}</ul>
+    </section>
   </div>;
 }

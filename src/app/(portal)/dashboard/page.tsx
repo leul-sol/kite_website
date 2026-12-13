@@ -1,26 +1,43 @@
-﻿"use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "@/services/api";
-import { DashboardLoad, ProviderBookingDashboard, ProviderWalletDashboard } from "@/services/provider-dashboard";
-import DashboardView from "@/components/Dashboard/DashboardView";
+"use client";
+
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import DashboardAnalytics from "@/components/Dashboard/DashboardAnalytics";
+import DashboardOverview from "@/components/Dashboard/DashboardOverview";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useT } from "@/i18n/I18nProvider";
+
+function DashboardTabs() {
+  const { t } = useT();
+  const search = useSearchParams();
+  const activeTab = search.get("tab") === "analytics" ? "analytics" : "overview";
+
+  function selectTab(tab: string) {
+    if (tab === activeTab) return;
+
+    const url = new URL(window.location.href);
+    if (tab === "analytics") url.searchParams.set("tab", "analytics");
+    else url.searchParams.delete("tab");
+    window.history.pushState(null, "", url);
+  }
+
+  return (
+    <Tabs value={activeTab} onValueChange={selectTab} activationMode="manual" className="gap-5">
+      <TabsList aria-label={t("nav.dashboard")}>
+        <TabsTrigger value="overview">{t("dash.title")}</TabsTrigger>
+        <TabsTrigger value="analytics">{t("nav.analytics")}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview"><DashboardOverview /></TabsContent>
+      <TabsContent value="analytics"><DashboardAnalytics /></TabsContent>
+    </Tabs>
+  );
+}
 
 export default function DashboardPage() {
-  const [wallet, setWallet] = useState<DashboardLoad<ProviderWalletDashboard>>({ status: "loading" });
-  const [bookings, setBookings] = useState<DashboardLoad<ProviderBookingDashboard>>({ status: "loading" });
-  const active = useRef<AbortController | null>(null);
-  const refresh = useCallback(() => {
-    active.current?.abort();
-    const controller = new AbortController(); active.current = controller;
-    setWallet({ status: "loading" }); setBookings({ status: "loading" });
-    void Promise.allSettled([
-      api.getProviderWalletDashboard(controller.signal).then(data => {
-        if (!controller.signal.aborted) setWallet({ status: "ready", data });
-      }).catch(() => { if (!controller.signal.aborted) setWallet({ status: "error" }); }),
-      api.getProviderBookingDashboard(controller.signal).then(data => {
-        if (!controller.signal.aborted) setBookings({ status: "ready", data });
-      }).catch(() => { if (!controller.signal.aborted) setBookings({ status: "error" }); }),
-    ]);
-  }, []);
-  useEffect(() => { refresh(); return () => active.current?.abort(); }, [refresh]);
-  return <DashboardView wallet={wallet} bookings={bookings} refresh={refresh} />;
+  return (
+    <Suspense fallback={<Skeleton className="h-9 w-44" />}>
+      <DashboardTabs />
+    </Suspense>
+  );
 }

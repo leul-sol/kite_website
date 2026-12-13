@@ -4,6 +4,7 @@ import { parseOrders, parseOrderChanges, type Order, type OrderTarget } from "./
 import { parsePhotos, photoUrl } from "./listing-photos";
 import { parseListingDetail, type ListingEdit } from "./listing-edit";
 import { parseNotifications, NOTIFICATIONS_PAGE } from "./notifications";
+import type { BookingWorkspace, WorkspaceBoard, WorkspaceCell, WorkspaceColumn, WorkspaceSettings, WorkspaceView } from "./workspace";
 export type { Order, OrderStatus } from "./orders";
 let refreshInFlight: Promise<Response> | undefined;
 
@@ -175,6 +176,20 @@ export const api = {
   async getOrders(signal?: AbortSignal): Promise<Order[]> {
     return parseOrders(await request("/api/v1/bookings", { signal }));
   },
+  async getOrder(bookingId: string, signal?: AbortSignal): Promise<Order> {
+    return parseOrders([await request(`/api/v1/bookings/${encodeURIComponent(bookingId)}`, { signal })])[0];
+  },
+  getBookingWorkspace: (signal?: AbortSignal) =>
+    request<BookingWorkspace>("/api/v1/bookings/provider/workspace", { signal }),
+  getSharedBookingWorkspace: (view: string, signal?: AbortSignal) =>
+    request<BookingWorkspace>(`/api/v1/bookings/team/workspace/${encodeURIComponent(view)}`, { signal }),
+  updateWorkspaceColumns: (revision: number, columns: WorkspaceColumn[]) =>
+    request<WorkspaceBoard>("/api/v1/bookings/provider/workspace/columns", { method: "PUT", body: JSON.stringify({ revision, columns }) }),
+  saveWorkspaceCell: (record: string, column: string, value: string) =>
+    request<WorkspaceCell>(`/api/v1/bookings/provider/workspace/records/${encodeURIComponent(record)}/fields/${encodeURIComponent(column)}`,
+      { method: "PUT", body: JSON.stringify({ value }) }),
+  saveWorkspaceView: (name: string, shared: boolean, settings: WorkspaceSettings) =>
+    request<WorkspaceView>("/api/v1/bookings/provider/workspace/views", { method: "POST", body: JSON.stringify({ name, shared, settings }) }),
 
   async updateOrderStatus(bookingId: string, status: OrderTarget): Promise<void> {
     await request(`/api/v1/bookings/${encodeURIComponent(bookingId)}/status`, {
