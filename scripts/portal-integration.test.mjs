@@ -131,6 +131,15 @@ test("provider portal session and private document boundary", { timeout: 60000 }
       assert.equal((await post("auth/refresh", { refreshToken: "forged" })).status, 200);
       assert.equal(JSON.parse(seen.at(-1).body).refreshToken, "refresh-test");
     });
+    await t.test("Fayda verification uses provider session cookies and same-origin writes", async () => {
+      assert.equal((await call("/api/backend/auth/fayda/status", { cookies: false })).status, 401);
+      assert.equal((await post("auth/fayda/start", {}, { requestOrigin: "https://other.example" })).status, 403);
+      assert.equal((await call("/api/backend/auth/fayda/status")).status, 200);
+      assert.equal(seen.at(-1).headers.authorization, "Bearer access-test");
+      assert.equal((await post("auth/fayda/confirm", { code: "0123456789" })).status, 200);
+      assert.deepEqual(JSON.parse(seen.at(-1).body.toString()), { code: "0123456789" });
+      assert.equal((await call("/api/backend/auth/fayda/callback")).status, 404);
+    });
     await t.test("dashboard requests carry the session identity and keep ledger failures separate", async () => {
       const wallet = await call("/api/backend/wallet/provider/dashboard", { headers: { "X-User-Id": "victim" } });
       assert.equal(wallet.status, 200); assert.equal((await wallet.json()).heldEarningsMinor, "1200");

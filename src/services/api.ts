@@ -4,13 +4,14 @@ import { parseOrders, parseOrderChanges, type Order, type OrderTarget } from "./
 import { parsePhotos, photoUrl } from "./listing-photos";
 import { parseListingDetail, type ListingEdit } from "./listing-edit";
 import { parseNotifications, NOTIFICATIONS_PAGE } from "./notifications";
+import type { BookingWorkspace, WorkspaceBoard, WorkspaceCell, WorkspaceColumn, WorkspaceSettings, WorkspaceView } from "./workspace";
 export type { Order, OrderStatus } from "./orders";
 let refreshInFlight: Promise<Response> | undefined;
 
 export async function backendFetch(path: string, options?: RequestInit): Promise<Response> {
   const send = () => fetch(`${API_BASE_URL}${path.replace(/^\/api\/v1/, "")}`, { ...options, cache: "no-store" });
   let response = await send();
-  if (response.status === 401 && !path.includes("/auth/")) {
+  if (response.status === 401 && (!path.includes("/auth/") || path.startsWith("/api/v1/auth/fayda/"))) {
     const renew = async () => {
       // A different request or tab may have renewed the cookies while we waited.
       const retry = await send();
@@ -64,7 +65,11 @@ export type Listing = {
 };
 
 export type PolicyState={version:number;rules:Record<string,number|boolean|string>|null};
+export type FaydaStatus = { enabled: boolean; required: boolean; verified: boolean };
 export const api = {
+  getFaydaStatus: () => request<FaydaStatus>("/api/v1/auth/fayda/status"),
+  startFayda: () => request<{ authorizationUrl: string }>("/api/v1/auth/fayda/start", { method: "POST", body: "{}" }),
+  confirmFayda: (code: string) => request<FaydaStatus>("/api/v1/auth/fayda/confirm", { method: "POST", body: JSON.stringify({ code }) }),
   getPolicyCapabilities:()=>request<{platformControl:boolean;providerControl:boolean}>("/api/v1/bookings/policies/capabilities"),
   getPlatformPolicy:()=>request<PolicyState>("/api/v1/bookings/policies/platform"),
   getOwnPolicy:()=>request<{platform:PolicyState;provider:PolicyState;effective:{hash:string;terms:Record<string,unknown>}}>("/api/v1/bookings/policies/provider"),
@@ -93,7 +98,7 @@ export const api = {
     return request<KycDocument>("/api/v1/providers/me/kyc/documents", { method: "POST", body });
   },
   deleteKycDocument: (id: string) => request(`/api/v1/providers/me/kyc/documents/${id}`, { method: "DELETE" }),
-  submitKyc: (documentIds: string[], key: string) => request<KycSubmission>("/api/v1/providers/me/kyc/submissions", { method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify({ documentIds }) }),
+  submitKyc: (documentIds: string[], businessDetails: KycBusinessDetails, key: string) => request<KycSubmission>("/api/v1/providers/me/kyc/submissions", { method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify({ documentIds, businessDetails }) }),
   withdrawKyc: (id: string, reason: string) => request(`/api/v1/providers/me/kyc/submissions/${id}/withdraw`, { method: "POST", body: JSON.stringify({ reason }) }),
   getPublicProvider: (providerId: string) => request<ProviderProfile>(`/api/v1/providers/${encodeURIComponent(providerId)}`),
   async getListings(): Promise<Listing[]> {
@@ -171,6 +176,20 @@ export const api = {
   async getOrders(signal?: AbortSignal): Promise<Order[]> {
     return parseOrders(await request("/api/v1/bookings", { signal }));
   },
+  async getOrder(bookingId: string, signal?: AbortSignal): Promise<Order> {
+    return parseOrders([await request(`/api/v1/bookings/${encodeURIComponent(bookingId)}`, { signal })])[0];
+  },
+  getBookingWorkspace: (signal?: AbortSignal) =>
+    request<BookingWorkspace>("/api/v1/bookings/provider/workspace", { signal }),
+  getSharedBookingWorkspace: (view: string, signal?: AbortSignal) =>
+    request<BookingWorkspace>(`/api/v1/bookings/team/workspace/${encodeURIComponent(view)}`, { signal }),
+  updateWorkspaceColumns: (revision: number, columns: WorkspaceColumn[]) =>
+    request<WorkspaceBoard>("/api/v1/bookings/provider/workspace/columns", { method: "PUT", body: JSON.stringify({ revision, columns }) }),
+  saveWorkspaceCell: (record: string, column: string, value: string) =>
+    request<WorkspaceCell>(`/api/v1/bookings/provider/workspace/records/${encodeURIComponent(record)}/fields/${encodeURIComponent(column)}`,
+      { method: "PUT", body: JSON.stringify({ value }) }),
+  saveWorkspaceView: (name: string, shared: boolean, settings: WorkspaceSettings) =>
+    request<WorkspaceView>("/api/v1/bookings/provider/workspace/views", { method: "POST", body: JSON.stringify({ name, shared, settings }) }),
 
   async updateOrderStatus(bookingId: string, status: OrderTarget): Promise<void> {
     await request(`/api/v1/bookings/${encodeURIComponent(bookingId)}/status`, {
@@ -324,7 +343,12 @@ export type Dispute={id:string;booking_id:string;status:string;reason:string;res
 
 export type KycDocument = { id: string; type: string; contentType: string; sizeBytes: number; sha256: string; createdAt: string; submitted: boolean };
 export type KycSummary = { verificationStatus: string; currentSubmissionId: string | null; submissionStatus: string | null; requiredDocumentTypes: string[]; uploadsAvailable: boolean; maxFileBytes: number; maxDocumentsPerSubmission: number; maxStoredDocuments: number };
-export type KycSubmission = { id: string; providerId: string; status: string; businessName: string; location: string; bio: string; createdAt: string; reviewedBy: string | null; reviewedAt: string | null; reviewReason: string | null; documents: KycDocument[] };
+export type KycBusinessDetails = {
+  legalName: string; registrationNumber: string; licenseNumber: string; issuingOffice: string;
+  registeredAddress: string; businessActivity: string;
+  applicantRole: "SOLE_PROPRIETOR" | "COMPANY_SIGNATORY" | "DELEGATED_REPRESENTATIVE";
+};
+export type KycSubmission = { id: string; providerId: string; status: string; businessName: string; location: string; bio: string; createdAt: string; reviewedBy: string | null; reviewedAt: string | null; reviewReason: string | null; documents: KycDocument[]; businessDetails: KycBusinessDetails | null };
 export type ProviderProfile = { providerId: string; businessName: string; location: string; verificationStatus: string; bio: string };
 
 export type Offering = "RENTALS" | "SERVICES" | "PACKAGES";

@@ -17,6 +17,7 @@ require.extensions[".css"] = module => { module.exports = { __esModule: true, de
 const load = path => require(fileURLToPath(new URL(path, import.meta.url)));
 const { default: View } = load("../src/components/Orders/OrderBoardView.tsx");
 const { default: Card } = load("../src/components/Orders/OrderCard.tsx");
+const { WorkspaceTable } = load("../src/components/Workspace/WorkspaceTable.tsx");
 const { parseOrders, parseOrderChanges, orderActions, orderColumn } = load("../src/services/orders.ts");
 const { api } = load("../src/services/api.ts");
 Object.assign(require.extensions, saved);
@@ -57,6 +58,16 @@ test("loading and failed requests do not masquerade as an empty account", () => 
   const failed = render({ error: "Bookings could not be loaded" });
   assert.ok(failed.includes('role="alert"')); assert.ok(!failed.includes("No bookings yet"));
   assert.ok(render({}).includes("No bookings yet"));
+});
+test("an empty Orders table still shows its configured columns", () => {
+  const html = renderToStaticMarkup(React.createElement(WorkspaceTable, {
+    label: "Orders", rows: [], fixed: [{ label: "Booking", render: noop }],
+    fields: [{ id: "prep", name: "Prep status", type: "STATUS" }],
+    values: new Map(), empty: "No bookings yet.",
+  }));
+  assert.match(html, /<table[^>]+aria-label="Orders"/);
+  assert.match(html, /<th[^>]+>Prep status<\/th>/);
+  assert.match(html, /colSpan="2">No bookings yet\.<\/td>/i);
 });
 test("dangerous status changes require confirmation and explain settlement", () => {
   const html = render({ pending: { order: order("CONFIRMED"), target: "CANCELLED" } });
@@ -99,5 +110,17 @@ test("API preserves raw statuses and sends explicit transition and change-resolu
     assert.deepEqual(JSON.parse(seen[2].options.body), { approved: false, note: "Keep the agreed dates" });
     globalThis.fetch = async () => new Response(JSON.stringify({ detail: "Resolve the open change request explicitly" }), { status: 409 });
     await assert.rejects(api.updateOrderStatus("booking-1", "CONFIRMED"), /Resolve the open change request explicitly/);
+  } finally { globalThis.fetch = original; }
+});
+test("booking details fetch the specific record and validate its response", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async url => {
+    assert.equal(url, "/api/backend/bookings/booking-PAID");
+    return new Response(JSON.stringify(booking("PAID")), { status: 200 });
+  };
+  try {
+    const item = await api.getOrder("booking-PAID");
+    assert.equal(item.id, "booking-PAID");
+    assert.equal(item.total, "ETB 123.45");
   } finally { globalThis.fetch = original; }
 });

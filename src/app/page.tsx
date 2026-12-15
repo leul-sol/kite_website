@@ -1,115 +1,314 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CalendarCheck, Camera, LayoutGrid, MessageSquare, Package, ShieldCheck, Sparkles, Wallet } from "lucide-react";
+import Image from "next/image";
+import type { CSSProperties } from "react";
+import { Armchair, AudioLines, CalendarCheck, Camera, CircleHelp, ClipboardCheck, Flower2, LampCeiling, Layers, Pause, Play, Search, ShoppingBag, Smartphone, Store, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { getT } from "@/i18n/server";
 import { LanguageSwitch } from "@/i18n/LanguageSwitch";
+import { LandingStage } from "./landing-stage";
+import { LandingBusiness } from "./landing-business";
+import { LandingTeam } from "./landing-team";
+import { FooterKite } from "./footer-kite";
+import styles from "./landing.module.css";
 
-const FEATURES = [
-  { icon: Package, n: 1 }, { icon: CalendarCheck, n: 2 }, { icon: MessageSquare, n: 3 },
-  { icon: Wallet, n: 4 }, { icon: Camera, n: 5 }, { icon: BadgeCheck, n: 6 },
+const workflow = [
+  { key: "list", icon: Store },
+  { key: "book", icon: CalendarCheck },
+  { key: "deliver", icon: ClipboardCheck },
 ] as const;
-const STEPS = [1, 2, 3] as const;
+
+const eventPhotos = [
+  { key: "ceremony", image: "/kite-rental-ceremonies.webp" },
+  { key: "seating", image: "/kite-event-seating.webp" },
+  { key: "tableware", image: "/kite-rental-table.webp" },
+  { key: "linens", image: "/kite-chapter-bookings.webp" },
+] as const;
+
+const weaveFlakes = [
+  { left: 3, top: 9, speed: 1.9 }, { left: 8, top: 34, speed: 2.4 },
+  { left: 12, top: 18, speed: 2.3 }, { left: 18, top: 48, speed: 2 },
+  { left: 5, top: 66, speed: 2.2 }, { left: 14, top: 75, speed: 1.8 },
+  { left: 24, top: 5, speed: 2.1 }, { left: 32, top: 24, speed: 2.4 },
+  { left: 45, top: 13, speed: 1.9 }, { left: 55, top: 42, speed: 2.2 },
+  { left: 65, top: 8, speed: 2.3 }, { left: 75, top: 30, speed: 2 },
+  { left: 82, top: 49, speed: 2.4 }, { left: 88, top: 21, speed: 2.1 },
+  { left: 93, top: 62, speed: 1.8 }, { left: 96, top: 37, speed: 2.2 },
+  { left: 85, top: 73, speed: 1.9 }, { left: 98, top: 11, speed: 2.3 },
+];
+
+const rentalMarks = [
+  { key: "decor", label: "landing.eventPhotos.caption.ceremony", icon: Flower2 },
+  { key: "seating", label: "landing.eventPhotos.caption.seating", icon: Armchair },
+  { key: "tableware", label: "landing.eventPhotos.caption.tableware", icon: Utensils },
+  { key: "linens", label: "landing.eventPhotos.caption.linens", icon: Layers },
+  { key: "lighting", label: "landing.eventPhotos.caption.lighting", icon: LampCeiling },
+  { key: "camera", label: "landing.chapter.events.camera", icon: Camera },
+  { key: "sound", label: "landing.marquee.sound", icon: AudioLines },
+] as const;
+
+function getGooglePlayUrl(value: string | undefined) {
+  if (!value) return;
+  try {
+    const url = new URL(value);
+    if (url.origin === "https://play.google.com" && url.pathname === "/store/apps/details" && url.searchParams.get("id")) return url.href;
+  } catch {
+    return undefined;
+  }
+}
 
 export default async function LandingPage() {
   const { t } = await getT();
-  return <div className="min-h-dvh bg-background">
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <img src="/kite-mark.png" alt="" className="size-7" />Kite
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">{t("brand.forProviders")}</span>
-        </Link>
-        <nav className="flex items-center gap-2">
-          <LanguageSwitch />
-          <Button asChild variant="ghost" size="sm"><Link href="/auth/login">{t("common.signIn")}</Link></Button>
-          <Button asChild size="sm"><Link href="/auth/signup">{t("landing.getStarted")}</Link></Button>
-        </nav>
-      </div>
-    </header>
+  const googlePlayUrl = getGooglePlayUrl(process.env.KITE_ANDROID_PLAY_STORE_URL);
 
-    <main>
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-24">
-          <div className="fade-in space-y-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs">
-              <Sparkles className="size-3.5 text-primary" />{t("landing.badge")}
-            </span>
-            <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-              {t("landing.headlineStart")} <span className="text-primary">{t("landing.headlineEnd")}</span>.
+  return (
+    <div className={styles.canvas}>
+      <div className={styles.frame}>
+        <header className={styles.header}>
+          <Link href="/" className={styles.brand}>
+            <Image src="/kite-embossed-mark.png" alt="" width={28} height={28} />
+            Kite
+          </Link>
+          <nav className={styles.nav}>
+            <a href="#kite-customer-app" className={styles.customerLink}>{t("landing.app.nav")}</a>
+            <LanguageSwitch className={styles.language} compact />
+            <Link className={styles.signIn} href="/auth/login">{t("common.signIn")}</Link>
+          </nav>
+        </header>
+
+        <main className={styles.main}>
+          <div className={styles.intro}>
+            <h1>
+              {t("landing.headlineStart")}{" "}
+              <em>{t("landing.headlineEnd")}</em>
             </h1>
-            <p className="max-w-lg text-lg text-muted-foreground">{t("landing.intro")}</p>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg"><Link href="/auth/signup">{t("landing.become")}<ArrowRight className="size-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline"><Link href="/auth/login">{t("landing.signInPortal")}</Link></Button>
+            <p className={styles.summary}>{t("landing.intro")}</p>
+
+            <div className={styles.actions}>
+              <Link className={styles.primary} href="/auth/signup">{t("landing.become")}</Link>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <button className={styles.secondary} type="button">
+                    <CircleHelp size={17} aria-hidden="true" />
+                    {t("landing.how")}
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-auto rounded-3xl sm:p-8" showCloseButton={false}>
+                  <DialogTitle className="text-xl">{t("landing.how")}</DialogTitle>
+                  <DialogDescription>{t("landing.intro")}</DialogDescription>
+                  <ol className="grid gap-5 py-2">
+                    {workflow.map(({ key, icon: Icon }) => (
+                      <li key={key} className="flex items-start gap-3">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                          <Icon size={19} aria-hidden="true" />
+                        </span>
+                        <div>
+                          <p className="font-semibold">{t(`landing.flow.${key}.title`)}</p>
+                          <p className="mt-1 text-sm text-muted-foreground">{t(`landing.flow.${key}.text`)}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="flex flex-wrap gap-2">
+                    <Button asChild><Link href="/auth/signup">{t("landing.become")}</Link></Button>
+                    <DialogClose asChild><Button variant="outline">{t("common.close")}</Button></DialogClose>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
-            <p className="flex items-center gap-2 text-sm text-muted-foreground"><ShieldCheck className="size-4 text-primary" />{t("landing.free")}</p>
           </div>
 
-          <div aria-hidden className="relative">
-            <div className="absolute -inset-4 -z-10 rounded-3xl bg-primary/5 blur-2xl" />
-            <div className="rounded-2xl border bg-card p-4 shadow-xl">
-              <div className="mb-4 flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-destructive/60" /><span className="size-2.5 rounded-full bg-warning/70" /><span className="size-2.5 rounded-full bg-success/60" /></div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-primary p-4 text-primary-foreground"><p className="text-xs opacity-80">{t("landing.mock.balance")}</p><p className="mt-1 text-xl font-semibold">{t("money.etb", { amount: "24,500" })}</p></div>
-                <div className="rounded-xl border p-4"><p className="text-xs text-muted-foreground">{t("landing.mock.awaiting")}</p><p className="mt-1 text-xl font-semibold">3</p></div>
+          <div className={styles.eventSequence}>
+            <div className={styles.weaveFlakes} aria-hidden="true">
+              {weaveFlakes.map(({ left, top, speed }) => (
+                <span key={left} style={{
+                  "--flake-left": `${left}%`,
+                  "--flake-top": `${top}svh`,
+                  "--flake-speed": speed,
+                } as CSSProperties} />
+              ))}
+            </div>
+            <section id="landing-chapters" className={styles.showcase} aria-labelledby="landing-chapters-title" data-scroll-stop>
+              <LandingStage
+                label={t("landing.chapter.events.showcase")}
+                previousLabel={t("landing.chapter.events.previous")}
+                nextLabel={t("landing.chapter.events.next")}
+                itemLabels={{
+                  camera: t("landing.chapter.events.camera"),
+                  camping: t("landing.rentals.camping.title"),
+                  tools: t("landing.chapter.tools"),
+                }}
+              />
+              <h2 id="landing-chapters-title" className="sr-only">{t("landing.chapter.title")}</h2>
+              <div className={styles.chapters}>
+                <div className={styles.chapter} data-scroll-stop>
+                  <div className={styles.chapterContent}>
+                    <h3>{t("landing.chapter.events.title")}</h3>
+                    <p className={styles.chapterCopy}>{t("landing.chapter.events.text")}</p>
+                    <dl className={styles.chapterDetails}>
+                      <div><dt>{t("landing.chapter.examples")}</dt><dd>{t("landing.chapter.events.examples")}</dd></div>
+                      <div><dt>{t("landing.chapter.providers")}</dt><dd>{t("landing.chapter.events.providers")}</dd></div>
+                    </dl>
+                  </div>
+                </div>
               </div>
-              <div className="mt-3 space-y-2">
-                {[[t("landing.mock.item1"), t("landing.mock.confirmed"), "bg-primary/10 text-primary"], [t("landing.mock.item2"), t("landing.mock.newRequest"), "bg-warning/10 text-warning"], [t("landing.mock.item3"), t("landing.mock.completed"), "bg-success/10 text-success"]].map(([name, status, tone]) =>
-                  <div key={name} className="flex items-center gap-3 rounded-xl border p-3">
-                    <span className="grid size-9 place-items-center rounded-lg bg-muted"><LayoutGrid className="size-4 text-muted-foreground" /></span>
-                    <span className="flex-1 text-sm font-medium">{name}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${tone}`}>{status}</span>
-                  </div>)}
+            </section>
+
+            <section id="event-rental-photos" className={styles.eventPhotoGallery} aria-label={t("landing.eventPhotos.label")}>
+              <ul className={styles.eventPhotoStrip} role="list">
+                {eventPhotos.map(({ key, image }) => (
+                  <li key={key} data-photo={key} className={styles.eventPhotoMedia}>
+                    <Image src={image} alt={t(`landing.eventPhotos.${key}`)} fill sizes="(max-width: 780px) max(43vw, 51svh), max(24vw, 92svh)" />
+                    <p className={styles.eventPhotoCaption} aria-hidden="true">{t(`landing.eventPhotos.caption.${key}`)}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <section className={styles.rentalMarquee} aria-labelledby="rental-marquee-title">
+            <h2 id="rental-marquee-title">{t("landing.marquee.title")}</h2>
+            <input type="checkbox" id="pause-rental-marquee" className={styles.marqueePause} aria-label={t("landing.marquee.pause")} />
+            <label htmlFor="pause-rental-marquee" className={styles.marqueeControl} title={t("landing.marquee.pause")}>
+              <Pause size={15} aria-hidden="true" />
+              <Play size={15} aria-hidden="true" />
+            </label>
+            <div className={styles.marqueeViewport}>
+              <div className={styles.marqueeTrack}>
+                {[false, true].map(duplicate => (
+                  <ul key={Number(duplicate)} className={styles.marqueeGroup} role="list" aria-hidden={duplicate || undefined}>
+                    {rentalMarks.map(({ key, label, icon: Icon }) => (
+                      <li key={key} className={styles.marqueeItem} data-rental={key}>
+                        <Icon size={25} strokeWidth={1.85} aria-hidden="true" />
+                        <span>{t(label)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
               </div>
             </div>
+          </section>
+          <LandingBusiness t={t} />
+          <LandingTeam t={t} />
+
+          <section id="kite-customer-app" className={styles.customerApp} aria-labelledby="kite-customer-app-title" data-scroll-stop>
+            <div className={styles.customerScene}>
+              <span className={styles.customerWordmark} aria-hidden="true">KITE</span>
+
+              <div className={styles.previewPhone} aria-hidden="true">
+                <Image className={styles.handsetPhoto} src="/kite-app-handset.webp" alt="" fill sizes="(max-width: 700px) 70vw, 510px" />
+                <div className={styles.phoneScreen}>
+                  <div className={styles.phoneHeader}>
+                    <Image src="/kite-embossed-mark.png" alt="" width={22} height={22} />
+                    <ShoppingBag size={16} />
+                  </div>
+                  <p className={styles.phoneTitle}>{t("landing.app.explore")}</p>
+                  <p className={styles.phoneSearch}><Search size={13} />{t("landing.app.search")}</p>
+                  <div className={styles.phoneListings}>
+                    <div className={styles.phoneListing}>
+                      <Image src="/kite-rental-trek.webp" alt="" fill sizes="220px" />
+                      <span>{t("landing.rentals.trek.title")}</span>
+                    </div>
+                    <div className={styles.phoneListing}>
+                      <Image src="/kite-rental-table.webp" alt="" fill sizes="220px" />
+                      <span>{t("landing.rentals.table.title")}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className={`${styles.customerFeature} ${styles.campingFeature}`} aria-hidden="true">
+                <Image src="/kite-rental-camping.webp" alt="" width={112} height={74} />
+                <span>{t("landing.rentals.camping.title")}</span>
+              </div>
+              <div className={`${styles.customerFeature} ${styles.eventFeature}`} aria-hidden="true">
+                <Image src="/kite-rental-ceremonies.webp" alt="" width={112} height={74} />
+                <span>{t("landing.rentals.ceremonies.title")}</span>
+              </div>
+
+              <div className={styles.customerCopy}>
+                <p className={styles.eyebrow}>{t("landing.app.audience")}</p>
+                <h2 id="kite-customer-app-title">{t("landing.app.title")} <em>{t("landing.app.titleAccent")}</em></h2>
+                <p className={styles.customerDescription}>{t("landing.app.text")}</p>
+              </div>
+
+              <div className={styles.customerDownload}>
+                {googlePlayUrl ? (
+                  <a className={styles.playLink} href={googlePlayUrl}>
+                    <Play size={19} aria-hidden="true" />{t("landing.app.install")}
+                  </a>
+                ) : (
+                  <p className={styles.playStatus}>
+                    <Smartphone size={19} aria-hidden="true" />{t("landing.app.pending")}
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer>
+          <div className={styles.footerPanel}>
+            <div className={styles.footerInterior}>
+              <div className={styles.footerIntro}>
+                <div className={styles.footerBrand}>
+                  <Link className={styles.footerWordmark} href="/">
+                    <Image src="/kite-embossed-mark.png" alt="" width={42} height={42} />
+                    Kite
+                  </Link>
+                  <p>{t("landing.footer.tagline")}</p>
+                </div>
+                <div className={styles.footerApp}>
+                  <h2>{t("landing.app.audience")}</h2>
+                  <p>{t("landing.app.text")}</p>
+                  <a className={styles.footerAppLink} href={googlePlayUrl ?? "#kite-customer-app"}>
+                    <Smartphone size={16} aria-hidden="true" />
+                    {t(googlePlayUrl ? "landing.app.install" : "landing.app.nav")}
+                  </a>
+                </div>
+              </div>
+
+              <nav className={styles.footerNavigation} aria-label={t("landing.footer.navigation")}>
+                <div>
+                  <h2>{t("landing.footer.providers")}</h2>
+                  <ul>
+                    <li><Link href="/auth/signup">{t("landing.become")}</Link></li>
+                    <li><a href="#provider-tools">{t("landing.business.footerLink")}</a></li>
+                    <li><a href="#landing-chapters">{t("landing.chapter.title")}</a></li>
+                  </ul>
+                </div>
+                <div>
+                  <h2>{t("landing.footer.rentals")}</h2>
+                  <ul>
+                    <li><a href="#event-rental-photos">{t("landing.eventPhotos.label")}</a></li>
+                  </ul>
+                </div>
+                <div>
+                  <h2>{t("landing.footer.account")}</h2>
+                  <ul>
+                    <li><Link href="/auth/login">{t("common.signIn")}</Link></li>
+                    <li><Link href="/auth/forgot-password">{t("auth.forgot.title")}</Link></li>
+                  </ul>
+                </div>
+              </nav>
+              <p className={styles.footerBottom}>© {new Date().getFullYear()} Kite</p>
+            </div>
+            <div className={styles.footerVista} aria-hidden="true">
+              <div className={styles.footerCity}>
+                <Image src="/kite-footer-skyline-outline.svg" alt="" fill unoptimized />
+              </div>
+              <FooterKite />
+            </div>
           </div>
-        </div>
-      </section>
-
-      <section className="border-y bg-muted/30">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="text-3xl font-semibold tracking-tight">{t("landing.featuresTitle")}</h2>
-            <p className="mt-3 text-muted-foreground">{t("landing.featuresText")}</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(({ icon: Icon, n }) => <div key={n} className="group rounded-xl border bg-card p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
-              <span className="mb-4 grid size-10 place-items-center rounded-lg bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground"><Icon className="size-5" /></span>
-              <h3 className="font-semibold">{t(`landing.f${n}.title`)}</h3>
-              <p className="mt-1.5 text-sm text-muted-foreground">{t(`landing.f${n}.text`)}</p>
-            </div>)}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <h2 className="mb-10 text-center text-3xl font-semibold tracking-tight">{t("landing.stepsTitle")}</h2>
-        <ol className="grid gap-6 md:grid-cols-3">
-          {STEPS.map((n, index) => <li key={n} className="relative rounded-xl border bg-card p-6 shadow-xs">
-            <span className="mb-4 grid size-9 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{index + 1}</span>
-            <h3 className="font-semibold">{t(`landing.s${n}.title`)}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{t(`landing.s${n}.text`)}</p>
-          </li>)}
-        </ol>
-      </section>
-
-      <section className="px-4 pb-20 sm:px-6">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12">
-          <div className="absolute -right-16 -top-16 size-64 rounded-full bg-white/10" />
-          <div className="absolute -bottom-20 -left-10 size-56 rounded-full bg-white/5" />
-          <h2 className="relative text-3xl font-semibold tracking-tight">{t("landing.ctaTitle")}</h2>
-          <p className="relative mx-auto mt-3 max-w-md text-primary-foreground/80">{t("landing.ctaText")}</p>
-          <Button asChild size="lg" variant="secondary" className="relative mt-8"><Link href="/auth/signup">{t("auth.createAccount")}<ArrowRight className="size-4" /></Link></Button>
-        </div>
-      </section>
-    </main>
-
-    <footer className="border-t">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
-        <span className="flex items-center gap-2"><img src="/kite-mark.png" alt="" className="size-5" />© {new Date().getFullYear()} Kite</span>
-        <span>{t("landing.footer")}</span>
+        </footer>
       </div>
-    </footer>
-  </div>;
+    </div>
+  );
 }

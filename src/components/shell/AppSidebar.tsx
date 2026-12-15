@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import { PortalLink as Link } from "./PortalLink";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { BadgeCheck, ChevronsUpDown, LogOut, PanelLeft, ShieldQuestion, Store } from "lucide-react";
@@ -22,7 +22,7 @@ export function KiteBrand({ className, href = "/dashboard", label, compact = fal
   const { t } = useT();
   label ??= t("brand.provider");
   return <Link href={href} className={cn("flex min-w-0 items-center gap-2.5 px-2", className)} aria-label={compact ? t("brand.home") : undefined}>
-    <Image src="/kite-mark.png" alt="" width={30} height={30} className="size-7 shrink-0 object-contain" priority />
+    <Image src="/kite-embossed-mark.png" alt="" width={30} height={30} className="size-7 shrink-0 object-contain" priority />
     {!compact && <>
       <span className="text-lg font-semibold tracking-tight">Kite</span>
       <Badge variant="secondary" className="rounded-full px-2 text-[10px] font-medium uppercase tracking-wide">{label}</Badge>
@@ -43,14 +43,16 @@ function Hint({ show, label, children }: { show: boolean; label: string; childre
  * Brand, navigation and the account menu. Sits straight on the shell background;
  * the active page is a raised white pill. Used in the desktop sidebar and the phone menu.
  */
-export function SidebarBody({ profile, unread, onNavigate, collapsed = false, onToggle }: {
+export function SidebarBody({ profile, unread, onNavigate, collapsed = false, onToggle, previewPath }: {
   profile: ShellProfile; unread: number; onNavigate?: () => void;
   /** Icons only (desktop). */
   collapsed?: boolean;
   /** Shows the collapse button when given. */
   onToggle?: () => void;
+  previewPath?: string;
 }) {
-  const pathname = usePathname();
+  const livePath = usePathname();
+  const pathname = previewPath ?? livePath;
   const { t } = useT();
   const [busy, setBusy] = useState(false);
   const verified = profile?.verificationStatus === "VERIFIED";
@@ -132,7 +134,7 @@ export function SidebarBody({ profile, unread, onNavigate, collapsed = false, on
           <Link href="/verification" onClick={onNavigate}><BadgeCheck className="size-4" />{t("nav.verification")}</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void logout()} disabled={busy} variant="destructive">
+          <DropdownMenuItem onSelect={() => void logout()} disabled={busy || !!previewPath} variant="destructive">
           <LogOut className="size-4" />{t("common.signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -1,0 +1,27 @@
+.demo {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.viewport {
+  aspect-ratio: 1440 / 900;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  background: #eef3f3;
+  box-shadow: 0 0 0 1px #dcebeb;
+}
+
+@container (width < 540px) {
+  .viewport { aspect-ratio: 480 / 660; }
+}
+
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  border: 0;
+  pointer-events: none;
+  transform-origin: top left;
+}
