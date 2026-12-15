@@ -18,6 +18,7 @@ export const NAV: NavGroup[] = [
     { href: "/inventory", key: "inventory", icon: Boxes },
     { href: "/setups", key: "setups", icon: Sparkles },
     { href: "/orders", key: "orders", icon: ShoppingBag },
+    { href: "/opportunities", key: "opportunities", icon: ScrollText },
     { href: "/staff", key: "staff", icon: CalendarDays },
     { href: "/team", key: "team", icon: Users },
     { href: "/messages", key: "messages", icon: MessageSquare },

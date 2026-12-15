@@ -142,8 +142,8 @@ export default async function LandingPage() {
                 nextLabel={t("landing.chapter.events.next")}
                 itemLabels={{
                   camera: t("landing.chapter.events.camera"),
-                  seating: t("landing.eventPhotos.caption.seating"),
-                  lighting: t("landing.eventPhotos.caption.lighting"),
+                  camping: t("landing.rentals.camping.title"),
+                  tools: t("landing.chapter.tools"),
                 }}
               />
               <h2 id="landing-chapters-title" className="sr-only">{t("landing.chapter.title")}</h2>
